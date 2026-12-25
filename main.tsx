@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { Forecast, type Point } from "./Forecast"
 import { createRoot } from "react-dom/client"
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Map, setWorkerUrl, NavigationControl, ScaleControl, type LngLatBoundsLike } from "maplibre-gl"
@@ -25,6 +26,8 @@ function styleUrl(dark: boolean) {
 
 function Atlas() {
   const [dark, setDark] = useState(initialDarkMode)
+  const [point, setPoint] = useState<Point | null>(null)
+  const menu = useRef<HTMLDetailsElement>(null)
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const [layers, setLayers] = useState<Layer[]>()
@@ -76,11 +79,22 @@ function Atlas() {
     </header>
     <section aria-label="Valley map">
       <div ref={container} className="map" />
-      <details>
+      {point && <Forecast key={point.join(",")} point={point} map={map.current}
+        select={setPoint} close={() => setPoint(null)} />}
+      <details ref={menu}>
         <summary>Layers</summary>
         {apiError ? <p>Catalogue unavailable. Start the API and reload.</p> :
           layers?.map(layer => <div className="row" key={layer.id}>
-            {layer.name}<small>{layer.available ? "Base" : "Planned"}</small>
+            {layer.id === "forecast" && layer.available ?
+              <label className="switch">Forecast
+                <input type="checkbox" checked={!!point} onChange={event => {
+                  if (event.target.checked) {
+                    const center = map.current?.getCenter().wrap()
+                    setPoint(center ? [center.lng, center.lat] : [-2.01, 53.74])
+                    if (menu.current) menu.current.open = false
+                  } else setPoint(null)
+                }} />
+              </label> : <>{layer.name}<small>{layer.available ? "Base" : "Planned"}</small></>}
           </div>) ?? <p>Loading catalogue…</p>}
       </details>
       {(issue || !ready) && <aside role="status">{issue || "Loading map…"}</aside>}

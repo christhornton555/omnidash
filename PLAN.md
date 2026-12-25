@@ -12,7 +12,8 @@ Deliver an authoritative, concise project brief, decisions, plan, runbook, sourc
 
 - 1A — feasibility complete. See [source evidence](docs/DATA_SOURCES.md).
 - 1B — approved map foundation. Document Windows 11 local startup. Build responsive MapLibre map with Positron, visible attribution, pan/zoom, reset to valley, layer controls and FastAPI health and layer catalogue endpoints. Test startup, API responses and controls. Review the recognisable valley and visual direction with the human. Keep future feeds visibly inactive.
-- Proposed sequence after review — 1C forecast, 1D gauges, 1E radar, 1F integration, resilience and device review.
+- 1C — selected point forecast, hourly slider, UK time, source and failure states. Review locally before proceeding.
+- Proposed sequence after review — 1D gauges, 1E radar, 1F integration, resilience and device review.
 
 ### Full slice
 

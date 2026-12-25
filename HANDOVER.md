@@ -1,8 +1,8 @@
 # Omnidash — handover
 
-**25 December 2026 — Stage 1A feasibility complete. Stage 1B implemented for local review.**
+**25 December 2026 — Stage 1B accepted at 17cea83. Stage 1C ready for Windows review.**
 
-User verified Windows 11 startup at 9b2b29d, Python 3.15.3 tests and frontend build with Node 24.24.0. Desktop review requested removal of duplicate town badges and a dark mode. These changes await local review. Physical mobile testing remains open.
+Cloud forecast tests and live comparison recorded in the runbook and source notes. Updated version has not been run on the user's Windows machine. Physical mobile tests remain open.
 
 ## Authoritative entry points
 
@@ -16,6 +16,6 @@ User verified Windows 11 startup at 9b2b29d, Python 3.15.3 tests and frontend bu
 
 ## Next bounded objective
 
-Review both themes and basemap labels on Windows. Respect manual-only PC access. Resolve setup or map issues before agreeing Stage 1C. No forecast, gauges, radar or public deployment enabled.
+Review forecast point selection, timeline and readability in both themes. Respect manual-only PC access. Resolve setup or map issues before agreeing Stage 1D. No gauges, radar or public deployment enabled.
 
 On a fresh handoff follow the orientation stop in [AGENTS.md](AGENTS.md).

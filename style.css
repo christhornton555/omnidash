@@ -38,3 +38,30 @@ header .theme:hover { background: #254b54 }
   strong { font-size: 17px }
 }
 .dark .maplibregl-canvas { filter: brightness(1.85) }
+
+.switch, .ends { display: flex; justify-content: space-between; align-items: center }
+.switch { width: 100%; cursor: pointer }
+.switch input { width: 18px; height: 18px; margin: 0; accent-color: #007c74 }
+.forecast { position: absolute; top: 12px; right: 58px; background: white; width: 310px;
+  padding: 16px; border-radius: 12px; box-shadow: 0 4px 22px #102e3833;
+  max-height: calc(100% - 60px); overflow: auto; box-sizing: border-box }
+.forecast small { display: block; font-size: 12px; line-height: 1.5 }
+.forecast button { color: inherit; cursor: pointer; background: transparent; border: none; text-decoration: underline }
+.forecast .close { float: right; font-size: 23px; text-decoration: none }
+.forecast a { color: inherit }
+.forecast .when { margin: 12px 0 6px; color: #00756a; font-weight: 650 }
+.metrics { display: grid; grid-template-columns: repeat(3,1fr); font-size: 24px; font-variant-numeric: tabular-nums; margin-bottom: 5px }
+.forecast input { width: 100%; margin: 10px 0 0; accent-color: #008378; cursor: pointer }
+.ends { padding-bottom: 8px; border-bottom: 1px solid #82999c55; margin-bottom: 8px }
+.dark .forecast { background: #17323b }
+.dark .when, .dark .forecast a { color: #a5f2d8 }
+.dark .forecast input, .dark .switch input { accent-color: #6ce1c2 }
+.forecast strong { font-size: inherit; color: #ac4800 }
+.dark .forecast strong { color: #ffbe73 }
+@media (max-width: 640px) {
+  .forecast { inset: auto 8px 42px; width: auto; max-height: 49%; padding: 12px }
+  .forecast ~ details { max-height: 36% }
+}
+@media (max-width: 640px) {
+  section:has(.forecast) .maplibregl-ctrl-bottom-left { inset: 84px 10px auto auto }
+}

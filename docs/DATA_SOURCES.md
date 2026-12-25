@@ -13,6 +13,12 @@ Cloud HTTP checks used public locations. No signup, keys, paid access, app integ
 
 Proposed cache intervals are application choices. Recheck limits, retention and reuse before expansion. Keep tokens, private locations and restricted fixtures out of Git.
 
+## Stage 1C — Open-Meteo, 25 December 2026
+
+[Forecast API](https://open-meteo.com/en/docs) via HTTPS GET api.open-meteo.com/v1/forecast. Request 26 hourly slots in GMT for temperature_2m, wind_speed_10m (mph) and precipitation. Normalise provider mp/h to mph. Browser and independent public query agreed at 53.74, −2.01 for 02:00 UTC on 25 December (12.2 °C, 12.8 mph, 0.0 mm over the preceding hour). Model output, not measured conditions. Credit Open-Meteo under CC BY 4.0.
+
+While enabled, browser checks the local API every five minutes. One local process caches up to 64 rounded points in memory, refreshing after 30 minutes. On failure allow labelled stale results under two hours old, then show unavailable. Limit outbound attempts to 30 per minute and 9,000 per rolling day within the process. Restart clears cache and counters. No persisted history. Personal use only for this installation.
+
 ## Initial slice
 
 | Layer | Candidate and evidence | Important caveat / next check |
