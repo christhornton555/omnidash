@@ -14,6 +14,6 @@ This is a personal exploratory project using [Mule Method](https://github.com/ch
 - [RUNBOOK.md](RUNBOOK.md) — reproducible setup, operation and recovery as these become available.
 - [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) — candidate feeds, coverage and access/licence checks.
 
-The repository is the authoritative project record. Consult the handover before resuming; a proposal in a chat or catalogue does not itself authorise implementation.
+This is the authoritative development repository for Omnidash, including application source, tests, operational assets and project records as they are created. Consult the handover before resuming; a proposal in a chat or catalogue does not itself authorise implementation.
 
 No software or dataset licence has been selected yet. Individual upstream data and software retain their own terms.
