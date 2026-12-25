@@ -1,8 +1,8 @@
 # Omnidash — handover
 
-**25 December 2026 — Stage 1A feasibility complete. Stage 1B authorised.**
+**25 December 2026 — Stage 1A feasibility complete. Stage 1B implemented for local review.**
 
-Reviewed main at f2a797c before this documentation update. [Source checks](docs/DATA_SOURCES.md) established public endpoint feasibility from a cloud environment. Windows 11 development PC pending read-only assessment. No known checkout, application, tests, installation or deployment verified. Target devices deferred.
+Based on main a43406d. User reports Windows 11 with Git and Python commands available, Node/npm missing from PATH and no existing clone. Cloud verification is recorded in [RUNBOOK.md](RUNBOOK.md). No Windows run, physical device test or deployment. Target devices deferred.
 
 ## Authoritative entry points
 
@@ -16,6 +16,6 @@ Reviewed main at f2a797c before this documentation update. [Source checks](docs/
 
 ## Next bounded objective
 
-Assess Windows 11 tooling and any existing checkout read-only, then deliver [Stage 1B](PLAN.md). Confirm actual branch and worktree before changes. Report missing prerequisites before machine-wide changes. Browser map rendering, other gauges and wet-weather validation remain open. No public deployment or service registration authorised.
+User runs setup locally and reviews the map, controls and labels. Respect manual-only PC access. Resolve setup or map issues before agreeing Stage 1C. No forecast, gauges, radar or public deployment enabled.
 
 On a fresh handoff follow the orientation stop in [AGENTS.md](AGENTS.md).

@@ -1,0 +1,23 @@
+body { font: 15px system-ui, sans-serif; color: #152f37 }
+main { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto 1fr }
+header { display: flex; align-items: center; gap: 24px; background: #10323b; color: white; padding: 14px 22px }
+strong { font-size: 20px; letter-spacing: -.6px }
+strong span { color: #6ce1c2 }
+h1 { font-size: 16px; font-weight: 500; margin: 0 }
+header button, section > details > summary { cursor: pointer; font: 600 14px system-ui; padding: 10px 16px }
+header button { margin-left: auto; border: 0; border-radius: 7px; background: #a5f2d8; color: #10323b }
+header button:hover { background: white }
+section { position: relative; min-height: 0; background: #e7eeef }
+.map { position: absolute; inset: 0 }
+section > details, aside { position: absolute; background: white; border-radius: 8px; box-shadow: 0 2px 12px #132f3926 }
+section > details { top: 12px; left: 12px; max-width: 70%; max-height: 75%; overflow: auto }
+.row, p { display: flex; gap: 24px; justify-content: space-between; padding: 11px 16px; border-top: 1px solid #dde7ea }
+small { color: #53696d }
+aside { bottom: 62px; left: 50%; transform: translateX(-50%); padding: 12px; width: max-content; max-width: 80% }
+@media (max-width: 560px) {
+  header { flex-wrap: wrap; gap: 5px; padding: 10px 14px }
+  h1 { order: 3; width: 100%; font-size: 14px }
+  .maplibregl-ctrl-bottom-left { bottom: 45px }
+}
+.place { background: #10323b; color: white; padding: 3px 6px; border-radius: 5px; font: 600 11px system-ui; pointer-events: none }
+@media (max-width: 360px) { .place { font-size: 9px } }
