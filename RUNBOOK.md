@@ -2,13 +2,13 @@
 
 ## Current environment
 
-Documentation-only repository. No verified runtime, dependency versions, container, credentials, test commands, deployment target or local checkout exist. Do not interpret planned Python/TypeScript/Docker choices as functioning software.
+The project is at its initial planning checkpoint, so only documentation has been committed so far. This is the full Omnidash development repository; application source code, tests, versioned configuration, build and deployment assets will be tracked here as development proceeds. No verified runtime, dependency versions, container, credentials, test commands, deployment target or local checkout exist yet. Do not interpret planned Python/TypeScript/Docker choices as functioning software.
 
 ## Initial orientation
 
 Inspect the repository and read [HANDOVER.md](HANDOVER.md) and [AGENTS.md](AGENTS.md). Once implementing on a local machine, inspect the actual branch/working tree before writing or pulling; never overwrite the human's uncommitted changes.
 
-To obtain the public documentation-only repo on a machine with Git, if desired:
+To obtain the Omnidash repository on a machine with Git, if desired:
 
 ```sh
 git clone https://github.com/christhornton555/omnidash.git
