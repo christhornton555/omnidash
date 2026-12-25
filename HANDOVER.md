@@ -1,8 +1,8 @@
 # Omnidash — handover
 
-**Checkpoint: 25 December 2026. Documentation-only project foundation.**
+**Checkpoint: 25 December 2026. Initial planning checkpoint; implementation has not started.**
 
-The human initiated Omnidash as a cross-platform geographically organised data exploration project, and agreed in principle with the initial map-first approach, technology direction and staged delivery. The new repository was confirmed empty before this initial documentation setup. No application, local environment, service registration, API calls, tests, deployment or device validation has been performed. Provider documentation was reviewed for candidate sources, not their live coverage or availability for this installation.
+The human initiated Omnidash as a cross-platform geographically organised data exploration project, and agreed in principle with the initial map-first approach, technology direction and staged delivery. The new repository was confirmed empty before this initial documentation setup. The same repository will hold the application code, tests and operational assets as development progresses. No application, local environment, service registration, API calls, tests, deployment or device validation has been performed. Provider documentation was reviewed for candidate sources, not their live coverage or availability for this installation.
 
 ## Authoritative entry points
 
