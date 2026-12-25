@@ -2,7 +2,7 @@
 
 ## Current environment
 
-The project is at its initial planning checkpoint, so only documentation has been committed so far. This is the full Omnidash development repository; application source code, tests, versioned configuration, build and deployment assets will be tracked here as development proceeds. No verified runtime, dependency versions, container, credentials, test commands, deployment target or local checkout exist yet. Do not interpret planned Python/TypeScript/Docker choices as functioning software.
+Stage 1A checked public sources from a cloud environment. Windows 11 is the intended development host. Only documentation has been committed so far. This is the full Omnidash development repository; application source code, tests, versioned configuration, build and deployment assets will be tracked here as development proceeds. No verified runtime, dependency versions, container, credentials, test commands, deployment target or local checkout exist yet. Do not interpret planned Python/TypeScript/Docker choices as functioning software.
 
 ## Initial orientation
 

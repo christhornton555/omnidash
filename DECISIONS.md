@@ -24,9 +24,13 @@ Each observation or item must carry provenance (source plus attribution referenc
 
 Establish a usable map and layer framework, add local forecast, animated precipitation radar and river gauges, then live buses. These exercise tabular/time series, imagery and moving points. Actual feed and basemap selection depends on documented permissions, geographical coverage, and feasibility checks. See [PLAN.md](PLAN.md) for the proposed tests and progression.
 
+## D005 — First test area and host (2026-12-25, confirmed)
+
+Use the Upper Calder Valley from Todmorden to Luddenden Foot and its surroundings for local visual review on a Windows 11 development PC. Target devices deferred. Proposed initial view centred near Hebden Bridge at longitude −2.01, latitude 53.74 with bounds [−2.16, 53.68, −1.87, 53.79]. Allow exploration beyond these bounds. Stage 1B will trial OpenFreeMap Positron for a subdued backdrop. Final style remains subject to browser and human review.
+
 ## Open decisions
 
-- First stage's exact scope, initial map style and specific basemap/attribution arrangement.
+- Visual acceptance of the basemap and attribution in the running client.
 - Data access and licence validation, including radar coverage and weather imagery restrictions, refresh limits, caching/retention, and how to handle sources without a suitable API.
 - Concrete API contract and cache layout, target devices and test thresholds.
 - Whether a public release is desirable and source code licence selection; do not infer these from the public repo's visibility.

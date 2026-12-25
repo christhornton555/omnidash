@@ -8,6 +8,14 @@ Deliver an authoritative, concise project brief, decisions, plan, runbook, sourc
 
 ## Stage 1 — first working vertical slice
 
+### Checkpoints
+
+- 1A — feasibility complete. See [source evidence](docs/DATA_SOURCES.md).
+- 1B — approved map foundation. Document Windows 11 local startup. Build responsive MapLibre map with Positron, visible attribution, pan/zoom, reset to valley, layer controls and FastAPI health and layer catalogue endpoints. Test startup, API responses and controls. Review the recognisable valley and visual direction with the human. Keep future feeds visibly inactive.
+- Proposed sequence after review — 1C forecast, 1D gauges, 1E radar, 1F integration, resilience and device review.
+
+### Full slice
+
 1. Select the exact first-stage scope, a licensed basemap and source access strategy; verify coverage and permitted local usage, attribution, rate limits, retention and credentials. Choose a small test region and fixture samples.
 2. Map shell: responsive interface with location permission/manual fallback, pan/zoom, layer controls, and a selected-feature detail display. Add a minimal backend with a versioned geographic/time contract and source catalogue. Document portable setup and local operation.
 3. Real data: local forecast plus river gauges, then animated recent precipitation radar (subject to available coverage and licence). These exercise point/time-series and raster imagery. Each adapter has its own refresh and failure behaviour. Weather and radar are distinct: don't substitute model forecasts for measured radar.

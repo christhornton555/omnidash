@@ -1,8 +1,8 @@
 # Omnidash — handover
 
-**Checkpoint: 25 December 2026. Initial planning checkpoint; implementation has not started.**
+**25 December 2026 — Stage 1A feasibility complete. Stage 1B authorised.**
 
-The human initiated Omnidash as a cross-platform geographically organised data exploration project, and agreed in principle with the initial map-first approach, technology direction and staged delivery. The new repository was confirmed empty before this initial documentation setup. The same repository will hold the application code, tests and operational assets as development progresses. No application, local environment, service registration, API calls, tests, deployment or device validation has been performed. Provider documentation was reviewed for candidate sources, not their live coverage or availability for this installation.
+Reviewed main at f2a797c before this documentation update. [Source checks](docs/DATA_SOURCES.md) established public endpoint feasibility from a cloud environment. Windows 11 development PC pending read-only assessment. No known checkout, application, tests, installation or deployment verified. Target devices deferred.
 
 ## Authoritative entry points
 
@@ -16,8 +16,6 @@ The human initiated Omnidash as a cross-platform geographically organised data e
 
 ## Next bounded objective
 
-Orient the new project chat, then agree Stage 1 scope: a small initial test area, basemap access, real forecast/river gauge and precipitation radar feasibility, and a first demonstrable map. Confirm which credentials or permissions are needed before any service signup. Preserve the UI/data separation. Do not start later layers or immersive development prematurely.
+Assess Windows 11 tooling and any existing checkout read-only, then deliver [Stage 1B](PLAN.md). Confirm actual branch and worktree before changes. Report missing prerequisites before machine-wide changes. Browser map rendering, other gauges and wet-weather validation remain open. No public deployment or service registration authorised.
 
-The primary unresolved evidence is actual source access and coverage, licence/retention constraints, host and target devices, and the concrete spatial/time contract. No local checkout is known. Do not confuse public repository visibility with consent to deploy a public service or redistribute third-party data.
-
-**Restart boundary:** In a fresh conversation, read the current entry files and relevant source notes, inspect the actual repository state, summarise what's verified versus proposed and recommend the next bounded step. Then stop and await explicit human instructions. Orientation is not permission to implement, alter files, build, deploy or register for data services.
+On a fresh handoff follow the orientation stop in [AGENTS.md](AGENTS.md).
