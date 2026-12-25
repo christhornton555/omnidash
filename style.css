@@ -19,5 +19,22 @@ aside { bottom: 62px; left: 50%; transform: translateX(-50%); padding: 12px; wid
   h1 { order: 3; width: 100%; font-size: 14px }
   .maplibregl-ctrl-bottom-left { bottom: 45px }
 }
-.place { background: #10323b; color: white; padding: 3px 6px; border-radius: 5px; font: 600 11px system-ui; pointer-events: none }
-@media (max-width: 360px) { .place { font-size: 9px } }
+.theme { background: transparent; color: white; box-shadow: inset 0 0 0 1px #719296 }
+header .theme:hover { background: #254b54 }
+.theme + button { margin-left: 0 }
+.dark { color-scheme: dark; color: #eef8fa }
+.dark header, .dark section { background: #091b22 }
+.dark section > details, .dark aside, .dark .maplibregl-ctrl-group,
+.dark .maplibregl-ctrl-attrib, .dark .maplibregl-ctrl-scale {
+  background: #17323b; color: #eef8fa
+}
+.dark .maplibregl-ctrl-attrib a { color: #a5f2d8 }
+.dark .maplibregl-ctrl-scale { border-color: #eef8fa }
+.dark .maplibregl-ctrl-icon { filter: invert(1) }
+.dark .row, .dark .maplibregl-ctrl-group button { border-color: #38555e }
+.dark small { color: #bed3da }
+@media (max-width: 560px) {
+  header button { padding: 10px 8px; font-size: 13px }
+  strong { font-size: 17px }
+}
+.dark .maplibregl-canvas { filter: brightness(1.85) }
