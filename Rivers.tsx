@@ -163,7 +163,9 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
               <dt>{observation?.status === "stale" ? "Stale reading" : "Latest"}</dt>
               <dd className={observation?.band ?? ""}>{arrow(observation)}{value(observation)}</dd>
               <dt>Top of normal</dt><dd>{active.properties.normal_top_m.toFixed(2)} m</dd>
-              <dt>{active.properties.property_m == null ? "Custom red above" : "Property flood threshold"}</dt>
+              <dt>{active.properties.property_m == null ?
+                <span title="Omnidash estimate based on station heights, not an official flood threshold">Danger of flooding (estimated)</span>
+                : "Property flood threshold"}</dt>
               <dd>{active.properties.property_m?.toFixed(2) ?? active.properties.red_above_m} m</dd>
               <dt>Record high</dt><dd>{active.properties.record_m.toFixed(2)} m</dd>
             </dl>
