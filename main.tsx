@@ -1,3 +1,4 @@
+import { Rivers } from "./Rivers"
 import { useEffect, useRef, useState } from "react"
 import { Forecast, type Point } from "./Forecast"
 import { createRoot } from "react-dom/client"
@@ -26,6 +27,7 @@ function styleUrl(dark: boolean) {
 
 function Atlas() {
   const [dark, setDark] = useState(initialDarkMode)
+  const [rivers, setRivers] = useState(false)
   const [point, setPoint] = useState<Point | null>(null)
   const menu = useRef<HTMLDetailsElement>(null)
   const container = useRef<HTMLDivElement>(null)
@@ -81,11 +83,18 @@ function Atlas() {
       <div ref={container} className="map" />
       {point && <Forecast key={point.join(",")} point={point} map={map.current}
         select={setPoint} close={() => setPoint(null)} />}
+      {rivers && <Rivers map={map.current} close={() => setRivers(false)} />}
       <details ref={menu}>
         <summary>Layers</summary>
         {apiError ? <p>Catalogue unavailable. Start the API and reload.</p> :
           layers?.map(layer => <div className="row" key={layer.id}>
-            {layer.id === "forecast" && layer.available ?
+            {layer.id === "levels" && layer.available ?
+              <label className="switch">River levels
+                <input type="checkbox" checked={rivers} onChange={event => {
+                  setRivers(event.target.checked)
+                  if (menu.current) menu.current.open = false
+                }} />
+              </label> : layer.id === "forecast" && layer.available ?
               <label className="switch">Forecast
                 <input type="checkbox" checked={!!point} onChange={event => {
                   if (event.target.checked) {

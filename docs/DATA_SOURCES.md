@@ -1,4 +1,4 @@
-# Candidate data sources
+# Integrated and candidate data sources
 
 The 24 December 2026 catalogue below records candidate providers. The 25 December checks cover only the first slice. Recheck terms before integration or redistribution.
 
@@ -19,7 +19,24 @@ Proposed cache intervals are application choices. Recheck limits, retention and 
 
 While enabled, browser checks the local API every five minutes. One local process caches up to 64 rounded points in memory, refreshing after 30 minutes. On failure allow labelled stale results under two hours old, then show unavailable. Limit outbound attempts to 30 per minute and 9,000 per rolling day within the process. Restart clears cache and counters. No persisted history. Personal use only for this installation.
 
-## Initial slice
+## Stage 1D — Environment Agency, 26 December 2026
+
+The [station query](https://environment.data.gov.uk/flood-monitoring/id/stations?lat=53.74&long=-2.01&dist=12) supplied public locations and measure metadata. Only these six River Calder stations are configured. The browser values matched independent station readings at **11:30 UTC** on 26 December. This is a historical verification sample.
+
+| Station | EA reference and latest data | Stage (m) |
+| --- | --- | --- |
+| Todmorden | [F1207](https://environment.data.gov.uk/flood-monitoring/id/stations/F1207/readings?latest) | 0.496 |
+| Todmorden Millwood | [L12062](https://environment.data.gov.uk/flood-monitoring/id/stations/L12062/readings?latest) | 0.210 |
+| Todmorden Callis Bridge | [L12061](https://environment.data.gov.uk/flood-monitoring/id/stations/L12061/readings?latest) | 0.106 |
+| Hebden Bridge | [L1206](https://environment.data.gov.uk/flood-monitoring/id/stations/L1206/readings?latest) | 0.212 |
+| Mytholmroyd | [F1204](https://environment.data.gov.uk/flood-monitoring/id/stations/F1204/readings?latest) | 1.512 |
+| Brearley | [L12041](https://environment.data.gov.uk/flood-monitoring/id/stations/L12041/readings?latest) | 0.370 |
+
+Select only the station reference followed by `-level-stage-i-15_min-m`. Ignore voltage, unspecified units, invalid timestamps and non-numeric values. The latest observation is relative to a station-specific datum. Publication can lag sampling. These readings do not indicate water depth or flood risk.
+
+This uses Environment Agency flood and river level data from the real-time data API (Beta). [API reference](https://environment.data.gov.uk/flood-monitoring/doc/reference) · [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). No key. Cache one result per site in memory, poll upstream at most every 15 minutes on success and back off one minute on failure. Mark stale at one hour of observation age or failed refresh. Discard cached fallback on access after 24 hours since retrieval. These are application choices.
+
+## Initial candidate catalogue
 
 | Layer | Candidate and evidence | Important caveat / next check |
 | --- | --- | --- |

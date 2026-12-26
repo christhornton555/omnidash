@@ -2,9 +2,11 @@ from typing import Annotated
 
 from fastapi import FastAPI, Query
 
+from rivers import router
 from forecast import get_forecast
 
 app = FastAPI(title="Omnidash")
+app.include_router(router)
 
 
 @app.get("/api/v1/health")
@@ -15,7 +17,7 @@ def health():
 @app.get("/api/v1/layers")
 def layers():
     return [
-        {"id": key, "name": label, "available": key in {"base", "forecast"}}
+        {"id": key, "name": label, "available": key in {"base", "forecast", "levels"}}
         for key, label in [
             ("base", "Street map"),
             ("forecast", "Forecast"),

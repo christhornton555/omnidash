@@ -1,33 +1,35 @@
-# Omnidash — proposed staged plan
+# Omnidash — delivery plan
 
-The human and AI have agreed the direction, not started implementation. This plan is iterative; the selected next stage and verified status are maintained in [HANDOVER.md](HANDOVER.md). Reassess scope at each review. Candidate sources and access constraints live in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+Milestones reviewed 26 December 2026. See [HANDOVER.md](HANDOVER.md) for the current restart point, [RUNBOOK.md](RUNBOOK.md) for operation and [source notes](docs/DATA_SOURCES.md) for provider checks.
 
-## Stage 0 — project foundation
+## Stage 0 — complete
 
-Deliver an authoritative, concise project brief, decisions, plan, runbook, source catalogue and handover in Git. Confirm a fresh session can orient itself. No code or service accounts are needed.
+The development repository, project brief, decisions, operating notes and handover are in place.
 
-## Stage 1 — first working vertical slice
+## Stage 1 — Upper Calder Valley
 
-### Checkpoints
+| Stage | Status | Scope and review evidence |
+| --- | --- | --- |
+| 1A · Feasibility | Complete | Checked basemap, forecast, local gauge access and radar coverage. Wet-weather radar review remains open. |
+| 1B · Map | Accepted | Windows desktop review of pan/zoom, valley reset and layer controls. Removed duplicate town markers and added light/dark styles at 17cea83. |
+| 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
+| 1D · River levels | Implemented, local review pending | Six Calder stations, independent observations, visible station list, timestamps, stale and unavailable states. |
+| 1E · Radar | Proposed | Animate recent precipitation frames with playback controls, honest timing and coverage, visible attribution and a wet-weather comparison. Reassess resolution before acceptance. |
+| 1F · Integration | Proposed | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
 
-- 1A — feasibility complete. See [source evidence](docs/DATA_SOURCES.md).
-- 1B — approved map foundation. Document Windows 11 local startup. Build responsive MapLibre map with Positron, visible attribution, pan/zoom, reset to valley, layer controls and FastAPI health and layer catalogue endpoints. Test startup, API responses and controls. Review the recognisable valley and visual direction with the human. Keep future feeds visibly inactive.
-- 1C — selected point forecast, hourly slider, UK time, source and failure states. Review locally before proceeding.
-- Proposed sequence after review — 1D gauges, 1E radar, 1F integration, resilience and device review.
+### Stage 1D review
 
-### Full slice
+- Enable River levels at the initial extent. Inspect the six stations from Todmorden through Brearley near Luddenden Foot. Compare a reading and its observation time against the station link, allowing for display rounding and newer samples.
+- Zoom to a subset, then pan outside the corridor and reset. Check that the in-view list tracks the map and that unavailable values never appear as zero.
+- Turn on Forecast too. Gauge selection must leave the forecast pin unchanged. Changing forecast hour must leave observed levels at their own timestamps. Review both themes and check that each layer can be closed independently.
+- Record local feedback before agreeing the next stage.
 
-1. Select the exact first-stage scope, a licensed basemap and source access strategy; verify coverage and permitted local usage, attribution, rate limits, retention and credentials. Choose a small test region and fixture samples.
-2. Map shell: responsive interface with location permission/manual fallback, pan/zoom, layer controls, and a selected-feature detail display. Add a minimal backend with a versioned geographic/time contract and source catalogue. Document portable setup and local operation.
-3. Real data: local forecast plus river gauges, then animated recent precipitation radar (subject to available coverage and licence). These exercise point/time-series and raster imagery. Each adapter has its own refresh and failure behaviour. Weather and radar are distinct: don't substitute model forecasts for measured radar.
-4. Human review of visual design and usefulness. Refine only within agreed scope; preserve working behaviour.
+### Remaining whole-slice acceptance
 
-Acceptance:
-- Reproducible startup from documented commands; no credentials committed.
-- Actual nearby forecast and gauge readings shown with source, units and timestamps; comparison against source outputs documented. Radar frames visibly animate through chronological observation times; if coverage/access is absent, state it explicitly and agree a replacement or scope adjustment.
-- Changing map view/layer toggles produces appropriate bounded requests; stale/unavailable data shown honestly. Failed feed must not stop other layers.
-- Permission-denied location fallback works. Map functions at desktop and representative phone viewport; verify actual target device/browser where available and report limitations. PWA installability/offline shell if within agreed first-stage scope (cached data labelled as such).
-- Adapter parser/normalisation, spatial filtering, freshness, time ordering and failure isolation have repeatable fixture tests; local live smoke tests separate from deterministic tests. Human accepts usefulness and look before expanding.
+- Verify startup and recovery from a fresh checkout. Keep credentials outside Git. Preserve offline fixture tests separately from live checks.
+- Check manual place selection and opt-in location with permission-denied fallback. Device location is still pending.
+- Verify on desktop and a representative phone viewport, then on agreed devices where available. Review PWA installation and labelled offline behaviour if included.
+- Check bounded requests, source attribution and permitted caching across every active layer. Confirm visual usefulness before adding moving objects.
 
 ## Stage 2 — moving objects
 

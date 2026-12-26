@@ -1,21 +1,11 @@
 # Omnidash — handover
 
-**25 December 2026 — Stage 1B accepted at 17cea83. Stage 1C ready for Windows review.**
+**26 December 2026 · Stage 1D ready for local review**
 
-Cloud forecast tests and live comparison recorded in the runbook and source notes. Updated version has not been run on the user's Windows machine. Physical mobile tests remain open.
+The user accepted the Stage 1B map and Stage 1C forecast on Windows 11 at 23782bb before requesting gauges. The new code adds six River Calder stations. Cloud checks and the comparison with source readings are in [RUNBOOK.md](RUNBOOK.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). Windows verification of this update and physical phone testing remain open. No deployment.
 
-## Authoritative entry points
+## Next action
 
-- [README.md](README.md) — navigation.
-- [AGENTS.md](AGENTS.md) — collaboration boundaries and cold-start stop condition.
-- [PROJECT_BRIEF.md](PROJECT_BRIEF.md) — agreed goal, constraints and intended product.
-- [DECISIONS.md](DECISIONS.md) — agreed in-principle architecture and open decisions.
-- [PLAN.md](PLAN.md) — stage sequence and proposed acceptance criteria.
-- [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) — provisional feed register.
-- [RUNBOOK.md](RUNBOOK.md) — current verified operation status.
+The user operates their own PC manually. Update a clean checkout, restart both processes and follow the [Stage 1D review](PLAN.md). Address any problems before agreeing Stage 1E. Radar is still inactive.
 
-## Next bounded objective
-
-Review forecast point selection, timeline and readability in both themes. Respect manual-only PC access. Resolve setup or map issues before agreeing Stage 1D. No gauges, radar or public deployment enabled.
-
-On a fresh handoff follow the orientation stop in [AGENTS.md](AGENTS.md).
+For a new conversation follow [AGENTS.md](AGENTS.md) and its orientation boundary. Use [README.md](README.md) for the project index.

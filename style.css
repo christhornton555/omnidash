@@ -65,3 +65,34 @@ header .theme:hover { background: #254b54 }
 @media (max-width: 640px) {
   section:has(.forecast) .maplibregl-ctrl-bottom-left { inset: 84px 10px auto auto }
 }
+
+.river { position: absolute; left: 12px; top: 62px; max-width: calc(100% - 70px);
+  background: white; border-radius: 8px; box-shadow: 0 2px 12px #132f3926; font-size: 14px }
+.dark .river { background: #17323b }
+.river summary { cursor: pointer; padding: 10px 14px; font-weight: 600 }
+.river-body { width: 292px; box-sizing: border-box; max-width: 100%; padding: 0 14px 10px;
+  max-height: calc(100dvh - 250px); overflow: auto }
+.river h2 { font-size: 17px; margin: 6px 0 }
+.river .level { font-size: 24px }
+.river small { display: block; margin-top: 6px; line-height: 1.3 }
+.river a { color: inherit }
+.river button { font: inherit; cursor: pointer; color: #056278; background: transparent; border: none; padding: 8px 0 }
+.dark .river button { color: #a5f2d8 }
+.river .station { display: flex; width: 100%; text-align: left; gap: 10px; justify-content: space-between; border-top: 1px solid #82999c55 }
+.station b { white-space: nowrap }
+.river button:hover { text-decoration: underline }
+.gauge { width: 28px; height: 28px; line-height: 20px; padding: 0; font-size: 21px; cursor: pointer;
+  border-radius: 50%; background: #0068a8; color: white; border: 2px solid white; box-shadow: 0 1px 5px #0006 }
+.gauge.stale { background: #985000 }
+.gauge.pending, .gauge.unavailable { background: #536574 }
+.gauge:hover, .gauge[aria-pressed=true] { outline: 3px solid #36c9fa; z-index: 1 }
+section > details { z-index: 3 }
+.forecast, .river { z-index: 2 }
+@media (max-width: 720px) {
+  section:has(.river details[open]) .forecast { visibility: hidden }
+  .river { max-width: calc(100% - 68px) }
+  .river-body { max-height: 38dvh }
+}
+@media (max-width: 720px) {
+  section:has(.river details[open]) .maplibregl-ctrl-bottom-left { inset: auto auto 45px 0 }
+}

@@ -4,7 +4,7 @@
 
 Human goal: aggregate diverse openly accessible geographic data, explore by location, retain cross-platform access and keep future VR/AR options open. The map is the main organising surface rather than a conventional collection of dashboard cards. Time is integral to data interpretation. Prefer a coherent initial vertical slice over simultaneous integration of all feeds.
 
-## D002 — Initial architecture and technology direction (2026-12-25, agreed in principle; implementation untested)
+## D002 — Initial architecture and technology direction (2026-12-25, agreed in principle; initial scope)
 
 - Web: TypeScript, React and Vite, with PWA installability; MapLibre GL JS for the initial map. Use a suitable, licensed OpenStreetMap-derived basemap provider, not an assumption of unrestricted public tile-server use.
 - Backend: Python and FastAPI, with a small adapter per upstream source. Centralise keyed requests, rate limits, caching and transformation; expose an ordinary HTTP API rather than coupling connectors to the map renderer.
@@ -12,7 +12,7 @@ Human goal: aggregate diverse openly accessible geographic data, explore by loca
 - Packaging: Docker is the intended portable runtime. Develop and verify the ordinary local entry point before claiming deployment support.
 - Future display: consider Cesium (including Cesium for Unreal) for a separate immersive client. MapLibre is recommended for the initial web interface; no XR renderer selected or implementation authorised.
 
-Rationale: portable clients, familiarity with Python, independently testable feed adapters, low initial operational costs and an explicit boundary between data and presentation. See [MapLibre](https://maplibre.org/projects/gl-js/) and [Cesium](https://cesium.com/platform/cesiumjs/). Dependency versions, hosting, basemap terms and performance targets require validation; these are design choices, not a tested stack.
+Rationale: portable clients, familiarity with Python, independently testable feed adapters, low initial operational costs and an explicit boundary between data and presentation. See [MapLibre](https://maplibre.org/projects/gl-js/) and [Cesium](https://cesium.com/platform/cesiumjs/). See the runbook for tested components. Docker, PWA installation and persistent storage remain prospective.
 
 ## D003 — Spatial and temporal contract (2026-12-25, agreed principle; schema proposed)
 
@@ -26,11 +26,10 @@ Establish a usable map and layer framework, add local forecast, animated precipi
 
 ## D005 — First test area and host (2026-12-25, confirmed)
 
-Use the Upper Calder Valley from Todmorden to Luddenden Foot and its surroundings for local visual review on a Windows 11 development PC. Target devices deferred. Proposed initial view centred near Hebden Bridge at longitude −2.01, latitude 53.74 with bounds [−2.16, 53.68, −1.87, 53.79]. Allow exploration beyond these bounds. Stage 1B will trial OpenFreeMap Positron for a subdued backdrop. Final style remains subject to browser and human review.
+Use the Upper Calder Valley from Todmorden to Luddenden Foot and its surroundings for local visual review on a Windows 11 development PC. Target devices deferred. Proposed initial view centred near Hebden Bridge at longitude −2.01, latitude 53.74 with bounds [−2.16, 53.68, −1.87, 53.79]. Allow exploration beyond these bounds. Stage 1B will trial OpenFreeMap Positron for a subdued backdrop. The user subsequently accepted Positron with a dark mode option.
 
 ## Open decisions
 
-- Visual acceptance of the basemap and attribution in the running client.
 - Data access and licence validation, including radar coverage and weather imagery restrictions, refresh limits, caching/retention, and how to handle sources without a suitable API.
 - Concrete API contract and cache layout, target devices and test thresholds.
 - Whether a public release is desirable and source code licence selection; do not infer these from the public repo's visibility.
