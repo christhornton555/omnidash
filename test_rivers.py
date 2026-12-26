@@ -80,6 +80,36 @@ class RiverTests(unittest.TestCase):
         self.assertEqual(rivers.band("L1207", 1.85), "amber")
         self.assertEqual(rivers.band("L1207", 1.851), "red")
         for ref in ("L12062", "L1221"):
-            self.assertEqual(rivers.band(ref, 0), "amber")
+            self.assertEqual(rivers.band(ref, 0), "green")
         self.clock.return_value += 3700
         self.assertIsNone(self.client.get(BASE + "/L1206").json()["band"])
+
+    def test_fallback_thresholds(self):
+        for ref, top, cutoff in [("L12062", .76, 1.14), ("L1221", .31, .465)]:
+            self.assertEqual(rivers.band(ref, top), "green")
+            self.assertEqual(rivers.band(ref, top + .001), "amber")
+            self.assertEqual(rivers.band(ref, cutoff), "amber")
+            self.assertEqual(rivers.band(ref, cutoff + .001), "red")
+        with patch.dict(rivers.REFERENCES, {"test": ("River", 1, None, 1.8)}):
+            self.assertEqual(rivers.band("test", 1.261), "red")
+        self.assertEqual(rivers.band("L1206", 2.7), "amber")
+
+    def test_trends(self):
+        for value, expected in [(1, "falling"), (-1, "rising"), (0, "steady")]:
+            self.assertEqual(rivers.direction([(0, value), (900, 0)]), expected)
+        self.assertIsNone(rivers.direction([(0, 1), (1800, 2)]))
+        self.assertIsNone(rivers.direction([(0, 1)]))
+
+    def test_history(self):
+        self.addCleanup(rivers.history_cache.clear)
+        self.addCleanup(rivers.history_retry.clear)
+        self.fetch.return_value = {"items": [sample(), sample(), sample("L1207"),
+            sample(value=1, stamp="2025-12-31T23:45:00Z"), sample(stamp="2025-12-20T00:00:00Z")]}
+        url = BASE + "/L1206"
+        self.assertEqual(self.client.get(url).json()["trend"], "falling")
+        self.assertEqual(self.client.get(url + "/history").json()["points"],
+                         [[NOW - 900, 1], [NOW, 0]])
+        self.clock.return_value += 3600
+        self.fetch.side_effect = httpx.ReadTimeout("test")
+        self.assertTrue(self.client.get(url + "/history").json()["stale"])
+        self.assertIsNone(self.client.get(url).json()["trend"])

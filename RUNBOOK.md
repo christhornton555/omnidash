@@ -68,7 +68,7 @@ Cloud verification on 25 December 2026 passed seven offline API tests and the pr
 
 Stop both processes. From a clean Stage 1C checkout on main run `git pull --ff-only` and restart both processes as above. Dependencies are unchanged. Reload the page if the catalogue is cached.
 
-Select Layers → River levels. The Calder valley summary opens the station list. Select a number or station for the latest observation, top of normal, property flood threshold and record high in metres above the local datum. Hover over the observed UK time for retrieval time. Green means at or below the normal upper limit, red means above the property threshold and amber means between them or missing thresholds. Grey with a clock indicates stale data. A dash indicates missing data and an ellipsis means loading. These colours are local comparisons, not official warnings. Pin selection in Forecast remains independent. On narrow screens collapse the river summary to reveal Forecast. Reset view restores the test area.
+Select Layers → River levels. The Calder valley summary opens the station list. Select a number or station for the latest observation, top of normal, property flood threshold and record high in metres above the local datum. Hover over the observed UK time for retrieval time. Recent readings start green. Amber starts above the normal top and red above the published property threshold. When absent, red starts above either 70% of the record high or 150% of the normal top, whichever is lower. The card explicitly labels this custom limit. ↑ rising, ↓ falling and → steady compare the last consecutive 15-minute measurements. A missing or stale pair gives no arrow. Grey with a clock indicates stale data. A dash indicates missing data and an ellipsis means loading. These colours are local comparisons, not official warnings. Pin selection in Forecast remains independent. On narrow screens collapse the river summary to reveal Forecast. Reset view restores the test area.
 
 GET /api/v1/river-levels returns the nine configured station features. Optional west, south, east and north bounds filter the catalogue. The browser filters this small catalogue on map movement and requests only visible sites through GET /api/v1/river-levels/{ref}, for example /api/v1/river-levels/L1206. Refresh checks run every minute while enabled. See [data sources](docs/DATA_SOURCES.md) for upstream intervals. For missing data check the station page and API status. The layer retries automatically. This application is unsuitable for flood decisions.
 
@@ -76,6 +76,12 @@ GET /api/v1/river-levels returns the nine configured station features. Optional 
 
 Eleven offline tests and npm run build passed. Chromium displayed six live gauge values matching separate EA queries, opened Mytholmroyd alongside Forecast and exercised both themes and a 390 × 800 viewport. A repeat run encountered a live forecast 503. A separate synthetic browser run verified unavailable and stale gauges, station selection and layer removal with a failed forecast. Windows review and physical device checks remain open.
 
+Open a station to inspect five days of measured heights. Drag the slider or use arrow keys for recorded UK times and values. Gaps remain blank. The separate Full GOV.UK graph link includes model forecasts where published. If the chart is temporarily unavailable, leave it open for automatic retry.
+
 ### Tributary review — 26 December 2026
 
 After a clean fast-forward update, restart with python start.py. Thirteen tests and the production build passed in cloud Linux. All three tributaries returned readings on direct checks. A later live browser run showed seven values with Todmorden and Nutclough unavailable. Synthetic browser checks covered all three colours, missing thresholds and non-overlapping labels at 390 × 800. Local review pending.
+
+### River history check — 26 December 2026
+
+Sixteen offline tests and the production build passed. Cloud Chromium verified the Hebden Bridge falling arrow, measured chart, keyboard inspection and narrow dark layout. At 12:30 GMT the latest point and card both showed 0.215 m. Windows review remains open.

@@ -56,27 +56,44 @@ def stations(west: Longitude = -180, south: Latitude = -90,
                 "id": ref, "type": "Feature",
                 "geometry": {"type": "Point", "coordinates": [lon, lat]},
                 "properties": {"name": name, "river": river, "normal_top_m": normal,
+                               "red_above_m": red_threshold(ref),
                                "property_m": flood, "record_m": high,
                                "url": f"https://check-for-flooding.service.gov.uk/station/{gov}"},
             })
     return {"type": "FeatureCollection", "features": features}
 
 
+def red_threshold(ref):
+    _, normal, flood, high = REFERENCES[ref]
+    if flood is not None:
+        return flood
+    # Published heights have two decimal places. Avoid float drift at equality.
+    limits = [factor * height for height, factor in ((normal, 1.5), (high, 0.7))
+              if height is not None]
+    return round(min(limits), 3) if limits else None
+
+
 def band(ref, level):
-    _, normal, flood, _ = REFERENCES[ref]
-    if normal is None or flood is None:
-        return "amber"
-    if level > flood:
+    normal = REFERENCES[ref][1]
+    red = red_threshold(ref)
+    if red is not None and level > red:
         return "red"
-    return "amber" if level > normal else "green"
+    return "amber" if normal is not None and level > normal else "green"
+
+
+def direction(points):
+    if len(points) < 2 or points[-1][0] - points[-2][0] != 900:
+        return None
+    change = points[-1][1] - points[-2][1]
+    return "rising" if change > 0 else "falling" if change < 0 else "steady"
 
 
 def measure(ref):
     return f"{ref}-level-stage-i-15_min-m"
 
 
-def parse_reading(ref, payload, now):
-    candidates = []
+def series(ref, payload, now):
+    candidates = {}
     for item in payload["items"]:
         if not isinstance(item, dict):
             continue
@@ -92,15 +109,19 @@ def parse_reading(ref, payload, now):
         except (KeyError, TypeError, ValueError, OverflowError, OSError):
             continue
         if stamp <= now:
-            candidates.append((stamp, value))
+            candidates.setdefault(stamp, value)
     if not candidates:
         raise ValueError("No timestamped stage reading in metres")
-    return max(candidates, key=lambda pair: pair[0])
+    return sorted(candidates.items())
 
 
-async def download(ref):
+def parse_reading(ref, payload, now):
+    return series(ref, payload, now)[-1]
+
+
+async def download(ref, limit=2):
     async with httpx.AsyncClient(timeout=40) as client:
-        response = await client.get(f"{ROOT}/id/stations/{ref}/readings?latest")
+        response = await client.get(f"{ROOT}/id/measures/{measure(ref)}/readings?_sorted&_limit={limit}")
         response.raise_for_status()
         return response.json()
 
@@ -123,10 +144,11 @@ async def reading(ref: str):
             try:
                 raw = await asyncio.wait_for(download(ref), timeout=45)
                 now = time()
-                observed, value = parse_reading(ref, raw, now)
+                points = series(ref, raw, now)
+                observed, value = points[-1]
                 if previous and observed < previous[0]:
                     raise ValueError("Upstream reading went backwards")
-                cache[ref] = observed, value, now
+                cache[ref] = observed, value, now, direction(points)
                 retry_after[ref] = now + 900
             except (httpx.HTTPError, TimeoutError, KeyError, TypeError, ValueError, OverflowError):
                 retry_after[ref] = time() + 60
@@ -135,8 +157,42 @@ async def reading(ref: str):
                       kind="observation", unit="m")
         if ref not in cache:
             return dict(result, status="unavailable", level=None, observed_at=None, retrieved_at=None)
-        observed, value, fetched = cache[ref]
+        observed, value, fetched, trend = cache[ref]
         status = "stale" if now - observed >= 3600 or now - fetched >= 900 else "recent"
         return dict(result, status=status, band=band(ref, value) if status == "recent" else None,
+                    trend=trend if status == 'recent' else None,
                     level=value, observed_at=iso(observed),
                     retrieved_at=iso(fetched))
+
+
+# History requests must never block a current level refresh.
+history_locks = {key: asyncio.Lock() for key in STATIONS}
+history_cache = {}
+history_retry = {}
+
+
+@router.get("/{ref}/history")
+async def history(ref: str):
+    if ref not in STATIONS:
+        raise HTTPException(404, "Unknown station")
+    async with history_locks[ref]:
+        now = time()
+        if now >= history_retry.get(ref, 0):
+            try:
+                raw = await asyncio.wait_for(download(ref, 481), timeout=45)
+                now = time()
+                samples = series(ref, raw, now)
+                history_cache[ref] = now, samples
+                history_retry[ref] = now + 900
+            except (httpx.HTTPError, TimeoutError, KeyError, TypeError, ValueError, OverflowError):
+                history_retry[ref] = time() + 60
+        now = time()
+        stamp, points = history_cache.get(ref, (0, []))
+        recent = [(t, v) for t, v in points if t >= now - 5 * 86400]
+        if not recent or now - stamp >= 86400:
+            history_cache.pop(ref, None)
+            raise HTTPException(503, "History unavailable")
+        return dict(station=ref, unit="m", source="Environment Agency",
+                    retrieved_at=iso(stamp), end=now,
+                    stale=now - stamp >= 900 or now - recent[-1][0] >= 3600,
+                    points=recent)

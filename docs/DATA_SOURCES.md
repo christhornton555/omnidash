@@ -40,7 +40,11 @@ This uses Environment Agency flood and river level data from the real-time data 
 
 The same EA catalogue and stage measure convention apply. Direct checks for 12:00 UTC returned 0.407 m at [Todmorden Salford](https://check-for-flooding.service.gov.uk/station/8310) on Walsden Water, 0.026 m at [Nutclough](https://check-for-flooding.service.gov.uk/station/8152) on Hebden Water and 0.140 m at [Mytholmroyd Dauber Bridge](https://check-for-flooding.service.gov.uk/station/8321) on Cragg Brook.
 
-Reference figures in rivers.py are a dated snapshot from the nine GOV.UK station pages linked by the catalogue. Recheck the pages when records or thresholds change. Live readings refresh separately. Use the highest recorded observation, not a model peak. GOV.UK describes property flooding as possible above the threshold. Millwood and Dauber Bridge have no published property threshold in this check. The amber fallback is an Omnidash display convention. [Environment Agency data on GOV.UK](https://check-for-flooding.service.gov.uk/) under [OGL v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+Reference figures in rivers.py are a dated snapshot from the nine GOV.UK station pages linked by the catalogue. Recheck the pages when records or thresholds change. Live readings refresh separately. Use the highest recorded observation, not a model peak. GOV.UK describes property flooding as possible above the threshold. Millwood and Dauber Bridge have no published property threshold in this check. Their custom red cutoffs are 1.140 m and 0.465 m respectively. These are user-selected comparisons, not published property thresholds. [Environment Agency data on GOV.UK](https://check-for-flooding.service.gov.uk/) under [OGL v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+## Stage 1D trends and history
+
+Use the [EA measure readings endpoint](https://environment.data.gov.uk/flood-monitoring/doc/reference) with _sorted and _limit=2 for markers and _limit=481 for an open card. Both use the same metre stage series. Compare only samples exactly 900 seconds apart. Trends are calculated locally. The chart shows measured heights over the last five days with missing intervals left unconnected. It does not reproduce forecast model output. Latest and history requests have separate in-memory caches and may update at different times. No persistent history. The history endpoint is GET /api/v1/river-levels/{ref}/history with UTC epoch seconds and metres.
 
 ## Initial candidate catalogue
 

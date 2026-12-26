@@ -19,7 +19,7 @@ The development repository, project brief, decisions, operating notes and handov
 
 ### Stage 1D review
 
-- Enable River levels at the initial extent. Inspect all nine gauges, including Walsden Water, Hebden Water and Cragg Brook. Check missing thresholds at Millwood and Dauber Bridge. Compare a reading and its observation time against the station link, allowing for display rounding and newer samples.
+- Enable River levels at the initial extent. Inspect all nine gauges, including Walsden Water, Hebden Water and Cragg Brook. Check custom red thresholds at Millwood and Dauber Bridge, trend arrows, and five-day graph inspection. Compare a reading and its observation time against the station link, allowing for display rounding and newer samples.
 - Zoom to a subset, then pan outside the corridor and reset. Check that the in-view list tracks the map and that unavailable values never appear as zero.
 - Turn on Forecast too. Gauge selection must leave the forecast pin unchanged. Changing forecast hour must leave observed levels at their own timestamps. Review both themes and check that each layer can be closed independently.
 - Record local feedback before agreeing the next stage.

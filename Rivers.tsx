@@ -1,3 +1,4 @@
+import { RiverGraph } from "./RiverGraph"
 import { useEffect, useRef, useState } from "react"
 import { Marker, type Map } from "maplibre-gl"
 
@@ -5,10 +6,11 @@ type Station = {
   id: string
   geometry: { coordinates: [number, number] }
   properties: { name: string, url: string, river: string, normal_top_m: number,
-    property_m: number | null, record_m: number }
+    red_above_m: number, property_m: number | null, record_m: number }
 }
 type Reading = {
   status: "recent" | "stale" | "unavailable"
+  trend?: 'rising' | 'falling' | 'steady' | null
   band?: 'green' | 'amber' | 'red' | null
   level: number | null
   observed_at: string | null
@@ -22,15 +24,19 @@ const clock = new Intl.DateTimeFormat("en-GB", {
 const value = (r?: Reading) => r?.level != null ? r.level.toFixed(3) + " m" :
   r ? "Unavailable" : "Loading…"
 
+const arrows = { rising: "↑", falling: "↓", steady: "→" }
+const arrow = (r?: Reading) => r?.trend ? arrows[r.trend] + " " : ""
+
 function description(site: Station, reading?: Reading) {
   if (!reading || reading.level == null) return "Awaiting data"
   if (reading.status === "stale") return "Stale"
-  if (site.properties.property_m == null) return "Threshold missing"
+  if (site.properties.property_m == null && reading.band === "red") return "Above custom limit"
   return reading.band === "red" ? "Above property threshold" :
     reading.band === "amber" ? "Above normal" : "At or below normal top"
 }
 
 export function Rivers({map, close}: {map: Map | null, close: () => void}) {
+  const [open, setOpen] = useState(false)
   const [sites, setSites] = useState<Station[]>()
   const [results, setResults] = useState<Record<string, Reading>>({})
   const [failed, setFailed] = useState(false)
@@ -109,11 +115,11 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
       const reading = results[site.id]
       button.className = "gauge " + (reading?.band ?? reading?.status ?? "pending")
       button.title = site.properties.name + " · " + value(reading) +
-        (reading?.level != null ? " · " + description(site, reading) : "")
+        (reading?.level != null ? " · " + description(site, reading) : "") + (reading?.trend ? " · " + reading.trend + " over 15 min" : "")
       button.setAttribute("aria-label", button.title)
       button.setAttribute("aria-pressed", String(site.id === selected))
       button.textContent = reading?.level != null ?
-        (reading.status === "stale" ? "◷ " : "") + value(reading) : reading ? "—" : "…"
+        (reading.status === "stale" ? "◷ " : arrow(reading)) + value(reading) : reading ? "—" : "…"
       button.onclick = event => { event.stopPropagation(); inspect(site.id) }
       return new Marker({element: button}).setLngLat(site.geometry.coordinates).addTo(map)
     })
@@ -127,7 +133,7 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
         const button = marker.getElement()
         const offsets = [0, -30, 30, -60, 60, -90, 90, -120, 120, -150, 150, -180, 180, -210, 210, -240, 240]
         const shift = offsets.find(d => y + d > 15 && y + d < height - 32 &&
-          occupied.every(p => Math.abs(p.x - x) >= 77 || Math.abs(p.y - y - d) >= 29)) ?? 0
+          occupied.every(p => Math.abs(p.x - x) >= 84 || Math.abs(p.y - y - d) >= 29)) ?? 0
         occupied.push({x, y: y + shift})
         marker.setOffset([0, shift])
         button.style.zIndex = String(10 - Math.abs(shift) / 30)
@@ -144,7 +150,7 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
   }, [map, sites, selected, results])
 
   return <div className="river">
-    <details ref={panel}>
+    <details ref={panel} onToggle={e => setOpen(e.currentTarget.open)}>
       <summary>Calder valley · {failed ? "Offline" : sites ? sites.length + (sites.length === 1 ? " gauge" : " gauges") + " in view" : "Loading…"}</summary>
       <div className="river-body">
         {failed ? <button onClick={() => restart(n => n + 1)}>Retry stations</button> :
@@ -155,19 +161,20 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
             <small>{active.properties.river} · local datum</small>
             <dl className="heights">
               <dt>{observation?.status === "stale" ? "Stale reading" : "Latest"}</dt>
-              <dd className={observation?.band ?? ""}>{value(observation)}</dd>
+              <dd className={observation?.band ?? ""}>{arrow(observation)}{value(observation)}</dd>
               <dt>Top of normal</dt><dd>{active.properties.normal_top_m.toFixed(2)} m</dd>
-              <dt title="Property flooding is possible above this level">Property flood threshold</dt>
-              <dd>{active.properties.property_m == null ? "—" : active.properties.property_m.toFixed(2) + " m"}</dd>
+              <dt>{active.properties.property_m == null ? "Custom red above" : "Property flood threshold"}</dt>
+              <dd>{active.properties.property_m?.toFixed(2) ?? active.properties.red_above_m} m</dd>
               <dt>Record high</dt><dd>{active.properties.record_m.toFixed(2)} m</dd>
             </dl>
             <small>{description(active, observation)}
               {observation?.observed_at && <> · <time title={"Retrieved " + clock.format(new Date(observation.retrieved_at!))}>
                 {clock.format(new Date(observation.observed_at))}</time></>}
             </small>
-            <a href={active.properties.url} target="_blank" rel="noreferrer">View station on GOV.UK ↗</a>
+            {open && <RiverGraph key={active.id} station={active.id} />}
+            <a href={active.properties.url} target="_blank" rel="noreferrer">Full GOV.UK graph ↗</a>
           </> : sites?.map(site => <button key={site.id} className="station" onClick={() => inspect(site.id)}>
-            <span>{site.properties.name}</span><b className={results[site.id]?.band ?? ""}>{results[site.id]?.status === "stale" && "Stale · "}{value(results[site.id])}</b>
+            <span>{site.properties.name}</span><b className={results[site.id]?.band ?? ""}>{results[site.id]?.status === "stale" && "Stale · "}{arrow(results[site.id])}{value(results[site.id])}</b>
           </button>)}
         <small><a href="https://environment.data.gov.uk/flood-monitoring/doc/reference"
           title="This uses Environment Agency flood and river level data from the real-time data API (Beta)"

@@ -112,3 +112,11 @@ section > details { z-index: 3 }
 
 .map { isolation: isolate }
 .gauge:hover, .gauge[aria-pressed=true] { z-index: 11 !important }
+
+.river-graph { color: #056278; margin: 6px 0 }
+.dark .river-graph { color: #83e6d5 }
+.river-graph svg { display: block; width: 100%; font: 10px system-ui }
+.river-graph text { fill: currentColor }
+.river-graph input { width: 100%; margin: 0; accent-color: currentColor; color: inherit }
+.river-graph small { margin: 1px 0 }
+.river .river-body:has(.river-graph) { max-height: calc(100dvh - 240px) }
