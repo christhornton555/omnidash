@@ -2,7 +2,7 @@
 
 **26 December 2026 · Stage 1D ready for local review**
 
-The user accepted the Stage 1B map and Stage 1C forecast on Windows 11 at 23782bb before requesting gauges. The new code adds six River Calder stations. Cloud checks and the comparison with source readings are in [RUNBOOK.md](RUNBOOK.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). Windows verification of this update and physical phone testing remain open. No deployment.
+The user accepted the Stage 1B map and Stage 1C forecast on Windows 11 at 23782bb before requesting gauges. The new code adds six River Calder stations. Cloud checks and the comparison with source readings are in [RUNBOOK.md](RUNBOOK.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). The user passed 11 Windows tests and built Stage 1D after restoring incomplete npm dependencies. Gauge review and physical phone testing remain open. The optional single-terminal launcher passed Linux cloud checks for missing packages, startup, the proxied health endpoint, duplicate startup and Ctrl+C cleanup. Windows launcher verification remains open. No deployment.
 
 ## Next action
 

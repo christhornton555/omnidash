@@ -6,7 +6,7 @@ This is a personal exploratory project using [Mule Method](https://github.com/ch
 
 ## Start here
 
-Follow the [Windows setup and launch guide](RUNBOOK.md). Open Layers to enable Forecast or River levels. The app is for exploration only. Use official services for flood information.
+Follow the [Windows setup and launch guide](RUNBOOK.md). After setup, run `python start.py` from the repository root. Open Layers to enable Forecast or River levels. The app is for exploration only. Use official services for flood information.
 
 - [HANDOVER.md](HANDOVER.md) — current checkpoint, next action and restart boundary.
 - [PROJECT_BRIEF.md](PROJECT_BRIEF.md) — purpose, product requirements and constraints.

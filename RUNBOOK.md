@@ -29,6 +29,12 @@ npm.cmd run build
 
 ## Start and stop
 
+After setup, run `python start.py` in the repository root. Open http://127.0.0.1:5173/ once Vite and Uvicorn are ready. One Ctrl+C stops both. Stop existing servers first. No PowerShell policy change or activation required.
+
+Use `python start.py --check` to check imports, Node/npm availability, the Vite and TypeScript launchers and the top-level npm dependency tree without starting servers. The launcher never reinstalls packages. If a check fails, save the diagnostic output before repairing. Missing or invalid packages can be rebuilt with `npm.cmd ci --include=dev --ignore-scripts` after stopping both processes. This replaces node_modules. Run the check again. To isolate a recurrence, check immediately before and after a Git pull. The actual cause of earlier incomplete installations is unknown.
+
+### Manual two-window alternative
+
 In one PowerShell window from the repository root run
 
 ```powershell
