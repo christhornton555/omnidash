@@ -18,6 +18,22 @@ STATIONS = {
     "L1206": ("Hebden Bridge", 8097, -2.027245, 53.741165),
     "F1204": ("Mytholmroyd", 8048, -1.983888, 53.730831),
     "L12041": ("Brearley", 9031, -1.961304, 53.729568),
+    "L1207": ("Todmorden Salford", 8310, -2.101856, 53.710539),
+    "L1231": ("Nutclough", 8152, -2.010569, 53.744763),
+    "L1221": ("Mytholmroyd Dauber Bridge", 8321, -1.989756, 53.722779),
+}
+# GOV.UK station pages, 2026-12-26. Metres above each gauge's own datum.
+# Watercourse, top of normal, property flooding possible above, record high.
+REFERENCES = {
+    "F1207": ("River Calder", 1.30, 1.90, 2.77),
+    "L12062": ("River Calder", 0.76, None, 3.98),
+    "L12061": ("River Calder", 1.20, 1.75, 2.53),
+    "L1206": ("River Calder", 1.60, 2.75, 3.63),
+    "F1204": ("River Calder", 2.65, 4.40, 5.74),
+    "L12041": ("River Calder", 1.50, 2.00, 3.18),
+    "L1207": ("Walsden Water", 1.60, 1.85, 3.09),
+    "L1231": ("Hebden Water", 1.48, 1.72, 2.62),
+    "L1221": ("Cragg Brook", 0.31, None, 1.13),
 }
 locks = {key: asyncio.Lock() for key in STATIONS}
 cache = {}
@@ -35,13 +51,24 @@ def stations(west: Longitude = -180, south: Latitude = -90,
     for ref, (name, gov, lon, lat) in STATIONS.items():
         inside = west <= lon <= east if west <= east else lon >= west or lon <= east
         if inside and south <= lat <= north:
+            river, normal, flood, high = REFERENCES[ref]
             features.append({
                 "id": ref, "type": "Feature",
                 "geometry": {"type": "Point", "coordinates": [lon, lat]},
-                "properties": {"name": name, "river": "River Calder",
+                "properties": {"name": name, "river": river, "normal_top_m": normal,
+                               "property_m": flood, "record_m": high,
                                "url": f"https://check-for-flooding.service.gov.uk/station/{gov}"},
             })
     return {"type": "FeatureCollection", "features": features}
+
+
+def band(ref, level):
+    _, normal, flood, _ = REFERENCES[ref]
+    if normal is None or flood is None:
+        return "amber"
+    if level > flood:
+        return "red"
+    return "amber" if level > normal else "green"
 
 
 def measure(ref):
@@ -110,5 +137,6 @@ async def reading(ref: str):
             return dict(result, status="unavailable", level=None, observed_at=None, retrieved_at=None)
         observed, value, fetched = cache[ref]
         status = "stale" if now - observed >= 3600 or now - fetched >= 900 else "recent"
-        return dict(result, status=status, level=value, observed_at=iso(observed),
+        return dict(result, status=status, band=band(ref, value) if status == "recent" else None,
+                    level=value, observed_at=iso(observed),
                     retrieved_at=iso(fetched))

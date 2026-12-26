@@ -25,7 +25,7 @@ class RiverTests(unittest.TestCase):
         self.addCleanup(rivers.retry_after.clear)
 
     def test_bounds_and_unknown_station(self):
-        self.assertEqual(len(self.client.get(BASE).json()["features"]), 6)
+        self.assertEqual(len(self.client.get(BASE).json()["features"]), 9)
         local = self.client.get(BASE + "?west=-2.03&east=-2.02&south=53.74&north=53.75")
         self.assertEqual([x["id"] for x in local.json()["features"]], ["L1206"])
         self.assertFalse(self.client.get(BASE + "?west=1").json()["features"])
@@ -62,3 +62,24 @@ class RiverTests(unittest.TestCase):
     def test_old_observation_on_new_fetch(self):
         self.clock.return_value += 3600
         self.assertEqual(self.client.get(BASE + "/L1206").json()["status"], "stale")
+
+    def test_tributaries(self):
+        self.assertEqual(set(rivers.REFERENCES), set(rivers.STATIONS))
+        sites = self.client.get(BASE).json()["features"]
+        for ref, river in [("L1231", "Hebden Water"), ("L1221", "Cragg Brook"),
+                           ("L1207", "Walsden Water")]:
+            props = next(s["properties"] for s in sites if s["id"] == ref)
+            self.assertEqual(props["river"], river)
+            self.assertGreater(props["record_m"], props["normal_top_m"])
+            self.fetch.return_value = {"items": [sample(ref, 0.2)]}
+            self.assertEqual(self.client.get(BASE + "/" + ref).json()["level"], 0.2)
+
+    def test_display_bands(self):
+        self.assertEqual(rivers.band("L1207", 1.60), "green")
+        self.assertEqual(rivers.band("L1207", 1.61), "amber")
+        self.assertEqual(rivers.band("L1207", 1.85), "amber")
+        self.assertEqual(rivers.band("L1207", 1.851), "red")
+        for ref in ("L12062", "L1221"):
+            self.assertEqual(rivers.band(ref, 0), "amber")
+        self.clock.return_value += 3700
+        self.assertIsNone(self.client.get(BASE + "/L1206").json()["band"])

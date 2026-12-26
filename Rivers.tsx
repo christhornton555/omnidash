@@ -4,10 +4,12 @@ import { Marker, type Map } from "maplibre-gl"
 type Station = {
   id: string
   geometry: { coordinates: [number, number] }
-  properties: { name: string, url: string }
+  properties: { name: string, url: string, river: string, normal_top_m: number,
+    property_m: number | null, record_m: number }
 }
 type Reading = {
   status: "recent" | "stale" | "unavailable"
+  band?: 'green' | 'amber' | 'red' | null
   level: number | null
   observed_at: string | null
   retrieved_at: string | null
@@ -19,6 +21,14 @@ const clock = new Intl.DateTimeFormat("en-GB", {
 })
 const value = (r?: Reading) => r?.level != null ? r.level.toFixed(3) + " m" :
   r ? "Unavailable" : "Loading…"
+
+function description(site: Station, reading?: Reading) {
+  if (!reading || reading.level == null) return "Awaiting data"
+  if (reading.status === "stale") return "Stale"
+  if (site.properties.property_m == null) return "Threshold missing"
+  return reading.band === "red" ? "Above property threshold" :
+    reading.band === "amber" ? "Above normal" : "At or below normal top"
+}
 
 export function Rivers({map, close}: {map: Map | null, close: () => void}) {
   const [sites, setSites] = useState<Station[]>()
@@ -97,40 +107,71 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
     const markers = sites.map(site => {
       const button = document.createElement("button")
       const reading = results[site.id]
-      button.className = "gauge " + (reading?.status ?? "pending")
+      button.className = "gauge " + (reading?.band ?? reading?.status ?? "pending")
       button.title = site.properties.name + " · " + value(reading) +
-        (reading?.status === "stale" ? " · stale" : "")
+        (reading?.level != null ? " · " + description(site, reading) : "")
       button.setAttribute("aria-label", button.title)
       button.setAttribute("aria-pressed", String(site.id === selected))
-      button.textContent = reading?.status === "unavailable" ? "?" :
-        reading?.status === "stale" ? "!" : reading ? "≈" : "…"
+      button.textContent = reading?.level != null ?
+        (reading.status === "stale" ? "◷ " : "") + value(reading) : reading ? "—" : "…"
       button.onclick = event => { event.stopPropagation(); inspect(site.id) }
       return new Marker({element: button}).setLngLat(site.geometry.coordinates).addTo(map)
     })
-    return () => { markers.forEach(marker => marker.remove()) }
+    // Stagger neighbouring labels vertically and draw a stem to the true position.
+    function layout() {
+      if (!map) return
+      const occupied: { x: number, y: number }[] = []
+      const height = map.getContainer().clientHeight
+      markers.forEach(marker => {
+        const {x, y} = map.project(marker.getLngLat())
+        const button = marker.getElement()
+        const offsets = [0, -30, 30, -60, 60, -90, 90, -120, 120, -150, 150, -180, 180, -210, 210, -240, 240]
+        const shift = offsets.find(d => y + d > 15 && y + d < height - 32 &&
+          occupied.every(p => Math.abs(p.x - x) >= 77 || Math.abs(p.y - y - d) >= 29)) ?? 0
+        occupied.push({x, y: y + shift})
+        marker.setOffset([0, shift])
+        button.style.zIndex = String(10 - Math.abs(shift) / 30)
+        button.style.setProperty("--stem", Math.abs(shift) + "px")
+        button.classList.toggle("below", shift > 0)
+      })
+    }
+    layout()
+    map.on("move", layout)
+    return () => {
+      map.off("move", layout)
+      markers.forEach(marker => marker.remove())
+    }
   }, [map, sites, selected, results])
 
   return <div className="river">
     <details ref={panel}>
-      <summary>River Calder · {failed ? "Offline" : sites ? sites.length + (sites.length === 1 ? " gauge" : " gauges") + " in view" : "Loading…"}</summary>
+      <summary>Calder valley · {failed ? "Offline" : sites ? sites.length + (sites.length === 1 ? " gauge" : " gauges") + " in view" : "Loading…"}</summary>
       <div className="river-body">
         {failed ? <button onClick={() => restart(n => n + 1)}>Retry stations</button> :
           sites?.length === 0 ? "No supported gauges in view. Reset to the valley." :
           active ? <>
             <button onClick={() => select("")}>‹ All in view</button>
             <h2>{active.properties.name}</h2>
-            <b className="level">{value(observation)}</b>
-            {observation?.status === "stale" && <b> · Stale</b>}
-            {observation?.observed_at && <small>Observed {clock.format(new Date(observation.observed_at))}</small>}
-            {observation?.retrieved_at && <small>Retrieved {clock.format(new Date(observation.retrieved_at))}</small>}
-            {observation?.status === "unavailable" && <small>Retrying automatically</small>}
-            <small>Height above the local gauge datum. Each station has its own reference level.</small>
+            <small>{active.properties.river} · local datum</small>
+            <dl className="heights">
+              <dt>{observation?.status === "stale" ? "Stale reading" : "Latest"}</dt>
+              <dd className={observation?.band ?? ""}>{value(observation)}</dd>
+              <dt>Top of normal</dt><dd>{active.properties.normal_top_m.toFixed(2)} m</dd>
+              <dt title="Property flooding is possible above this level">Property flood threshold</dt>
+              <dd>{active.properties.property_m == null ? "—" : active.properties.property_m.toFixed(2) + " m"}</dd>
+              <dt>Record high</dt><dd>{active.properties.record_m.toFixed(2)} m</dd>
+            </dl>
+            <small>{description(active, observation)}
+              {observation?.observed_at && <> · <time title={"Retrieved " + clock.format(new Date(observation.retrieved_at!))}>
+                {clock.format(new Date(observation.observed_at))}</time></>}
+            </small>
             <a href={active.properties.url} target="_blank" rel="noreferrer">View station on GOV.UK ↗</a>
           </> : sites?.map(site => <button key={site.id} className="station" onClick={() => inspect(site.id)}>
-            <span>{site.properties.name}</span><b>{results[site.id]?.status === "stale" && "Stale · "}{value(results[site.id])}</b>
+            <span>{site.properties.name}</span><b className={results[site.id]?.band ?? ""}>{results[site.id]?.status === "stale" && "Stale · "}{value(results[site.id])}</b>
           </button>)}
-        <small>This uses <a href="https://environment.data.gov.uk/flood-monitoring/doc/reference"
-          target="_blank" rel="noreferrer">Environment Agency flood and river level data from the real-time data API (Beta)</a>.</small>
+        <small><a href="https://environment.data.gov.uk/flood-monitoring/doc/reference"
+          title="This uses Environment Agency flood and river level data from the real-time data API (Beta)"
+          target="_blank" rel="noreferrer">Environment Agency · real-time API (Beta)</a></small>
         <button onClick={close}>Hide river levels</button>
       </div>
     </details>

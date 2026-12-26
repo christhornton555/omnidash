@@ -21,7 +21,7 @@ While enabled, browser checks the local API every five minutes. One local proces
 
 ## Stage 1D — Environment Agency, 26 December 2026
 
-The [station query](https://environment.data.gov.uk/flood-monitoring/id/stations?lat=53.74&long=-2.01&dist=12) supplied public locations and measure metadata. Only these six River Calder stations are configured. The browser values matched independent station readings at **11:30 UTC** on 26 December. This is a historical verification sample.
+The [station query](https://environment.data.gov.uk/flood-monitoring/id/stations?lat=53.74&long=-2.01&dist=12) supplied public locations and measure metadata. These six main-river gauges were the first group checked. The browser values matched independent station readings at **11:30 UTC** on 26 December. This is a historical verification sample.
 
 | Station | EA reference and latest data | Stage (m) |
 | --- | --- | --- |
@@ -35,6 +35,12 @@ The [station query](https://environment.data.gov.uk/flood-monitoring/id/stations
 Select only the station reference followed by `-level-stage-i-15_min-m`. Ignore voltage, unspecified units, invalid timestamps and non-numeric values. The latest observation is relative to a station-specific datum. Publication can lag sampling. These readings do not indicate water depth or flood risk.
 
 This uses Environment Agency flood and river level data from the real-time data API (Beta). [API reference](https://environment.data.gov.uk/flood-monitoring/doc/reference) · [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). No key. Cache one result per site in memory, poll upstream at most every 15 minutes on success and back off one minute on failure. Mark stale at one hour of observation age or failed refresh. Discard cached fallback on access after 24 hours since retrieval. These are application choices.
+
+## Tributaries and reference heights — 26 December 2026
+
+The same EA catalogue and stage measure convention apply. Direct checks for 12:00 UTC returned 0.407 m at [Todmorden Salford](https://check-for-flooding.service.gov.uk/station/8310) on Walsden Water, 0.026 m at [Nutclough](https://check-for-flooding.service.gov.uk/station/8152) on Hebden Water and 0.140 m at [Mytholmroyd Dauber Bridge](https://check-for-flooding.service.gov.uk/station/8321) on Cragg Brook.
+
+Reference figures in rivers.py are a dated snapshot from the nine GOV.UK station pages linked by the catalogue. Recheck the pages when records or thresholds change. Live readings refresh separately. Use the highest recorded observation, not a model peak. GOV.UK describes property flooding as possible above the threshold. Millwood and Dauber Bridge have no published property threshold in this check. The amber fallback is an Omnidash display convention. [Environment Agency data on GOV.UK](https://check-for-flooding.service.gov.uk/) under [OGL v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
 ## Initial candidate catalogue
 

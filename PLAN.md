@@ -13,13 +13,13 @@ The development repository, project brief, decisions, operating notes and handov
 | 1A · Feasibility | Complete | Checked basemap, forecast, local gauge access and radar coverage. Wet-weather radar review remains open. |
 | 1B · Map | Accepted | Windows desktop review of pan/zoom, valley reset and layer controls. Removed duplicate town markers and added light/dark styles at 17cea83. |
 | 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
-| 1D · River levels | Implemented, local review pending | Six Calder stations, independent observations, visible station list, timestamps, stale and unavailable states. |
+| 1D · River levels | Implemented, local review pending | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
 | 1E · Radar | Proposed | Animate recent precipitation frames with playback controls, honest timing and coverage, visible attribution and a wet-weather comparison. Reassess resolution before acceptance. |
 | 1F · Integration | Proposed | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
 
 ### Stage 1D review
 
-- Enable River levels at the initial extent. Inspect the six stations from Todmorden through Brearley near Luddenden Foot. Compare a reading and its observation time against the station link, allowing for display rounding and newer samples.
+- Enable River levels at the initial extent. Inspect all nine gauges, including Walsden Water, Hebden Water and Cragg Brook. Check missing thresholds at Millwood and Dauber Bridge. Compare a reading and its observation time against the station link, allowing for display rounding and newer samples.
 - Zoom to a subset, then pan outside the corridor and reset. Check that the in-view list tracks the map and that unavailable values never appear as zero.
 - Turn on Forecast too. Gauge selection must leave the forecast pin unchanged. Changing forecast hour must leave observed levels at their own timestamps. Review both themes and check that each layer can be closed independently.
 - Record local feedback before agreeing the next stage.

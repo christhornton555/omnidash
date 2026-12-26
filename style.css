@@ -81,10 +81,23 @@ header .theme:hover { background: #254b54 }
 .river .station { display: flex; width: 100%; text-align: left; gap: 10px; justify-content: space-between; border-top: 1px solid #82999c55 }
 .station b { white-space: nowrap }
 .river button:hover { text-decoration: underline }
-.gauge { width: 28px; height: 28px; line-height: 20px; padding: 0; font-size: 21px; cursor: pointer;
-  border-radius: 50%; background: #0068a8; color: white; border: 2px solid white; box-shadow: 0 1px 5px #0006 }
-.gauge.stale { background: #985000 }
-.gauge.pending, .gauge.unavailable { background: #536574 }
+.heights { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; align-items: center; margin: 9px 0; font-size: 13px }
+.heights dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums }
+.heights dt:first-child, .heights dd:nth-child(2) { font-weight: 700; font-size: 15px }
+.green { color: #006536 }
+.amber { color: #904800 }
+.red { color: #b5192b }
+.dark .green { color: #76efb1 }
+.dark .amber { color: #ffcb67 }
+.dark .red { color: #ff9199 }
+.gauge { background: white; height: 25px; min-width: 48px; white-space: nowrap; padding: 0 6px;
+  font: 700 12px system-ui; font-variant-numeric: tabular-nums; cursor: pointer;
+  border-radius: 7px; border: 1px solid currentColor; box-shadow: 0 1px 5px #0004 }
+.dark .gauge { background: #102631 }
+.gauge::before { content: ""; position: absolute; top: 100%; left: 50%; width: 1px;
+  height: max(0px, calc(var(--stem) - 12px)); background: currentColor; pointer-events: none }
+.gauge.below::before { top: auto; bottom: 100% }
+.gauge.stale, .gauge.pending, .gauge.unavailable { background: #536574; color: white }
 .gauge:hover, .gauge[aria-pressed=true] { outline: 3px solid #36c9fa; z-index: 1 }
 section > details { z-index: 3 }
 .forecast, .river { z-index: 2 }
@@ -96,3 +109,6 @@ section > details { z-index: 3 }
 @media (max-width: 720px) {
   section:has(.river details[open]) .maplibregl-ctrl-bottom-left { inset: auto auto 45px 0 }
 }
+
+.map { isolation: isolate }
+.gauge:hover, .gauge[aria-pressed=true] { z-index: 11 !important }

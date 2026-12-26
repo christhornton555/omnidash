@@ -1,6 +1,6 @@
 # Omnidash
 
-A cross-platform, location-aware atlas of the changing world around us. The local web app opens on the Upper Calder Valley. Choose a light or dark map, pin an hourly forecast and inspect River Calder gauges. Radar, transport and a shared timeline are planned.
+A cross-platform, location-aware atlas of the changing world around us. The local web app opens on the Upper Calder Valley. Choose a light or dark map, pin an hourly forecast and inspect nine gauges on the River Calder and its tributaries. Radar, transport and a shared timeline are planned.
 
 This is a personal exploratory project using [Mule Method](https://github.com/christhornton555/mule-method). The intent is to build incrementally, with real data and meaningful human review, rather than build a universal dashboard all at once.
 
