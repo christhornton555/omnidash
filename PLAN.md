@@ -14,7 +14,7 @@ The development repository, project brief, decisions, operating notes and handov
 | 1B · Map | Accepted | Windows desktop review of pan/zoom, valley reset and layer controls. Removed duplicate town markers and added light/dark styles at 17cea83. |
 | 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
 | 1D · River levels | Implemented, local review pending | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
-| 1D.1 · Rate of river rise | Implemented, Windows review pending | Independent blue heatmap with maximum intensity blending. Review on its own and with station labels before radar. |
+| 1D.1 · Rate of river rise | Accepted | User confirmed the independent blue heatmap with maximum intensity blending at 602a059. |
 | 1E · Radar | Proposed | Animate recent precipitation frames with playback controls, honest timing and coverage, visible attribution and a wet-weather comparison. Reassess resolution before acceptance. |
 | 1F · Integration | Proposed | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
 
@@ -61,6 +61,14 @@ Keep these options here until a separate backlog is useful. None is scheduled or
 - Explore how changes propagate along connected river reaches using timestamped gauge histories.
 - Evaluate terrain-aware rendering using elevation and valley shape.
 - Compare rainfall with later gauge responses and investigate time delays by catchment. Keep observations distinct from estimates and avoid presenting visual correlations as flood predictions.
+
+### Long-term weather and river analysis
+
+Investigate efficient storage for comparing weather, rainfall and river levels across months, seasons and years. The preferred map view would use vector overlays where they preserve the information needed for analysis.
+
+- Distinguish individual gauge time series from gridded rainfall fields. Compare compressed storage of the original measurements with derived vector contours or polygons for map display and replay.
+- Measure storage size, retrieval speed and fidelity on representative data. Check whether conversion preserves local extremes, timing, spatial detail and gaps. Determine whether vectors belong in the archive, the display layer or both.
+- Verify retention rights and provenance for each source before archiving. No storage format has been selected.
 
 ## Ongoing review
 
