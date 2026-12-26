@@ -15,7 +15,7 @@ The development repository, project brief, decisions, operating notes and handov
 | 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
 | 1D · River levels | Implemented, local review pending | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
 | 1D.1 · Rate of river rise | Accepted | User confirmed the independent blue heatmap with maximum intensity blending at 602a059. |
-| 1E · Radar | Proposed | Animate recent precipitation frames with playback controls, honest timing and coverage, visible attribution and a wet-weather comparison. Reassess resolution before acceptance. |
+| 1E · Radar | Implemented, local review pending | RainViewer playback, scrubbing, opacity, UK frame times, coverage mask and linked credit. Live wet frames checked in cloud. Compare with local rainfall and river rise, check readability and assess resolution before acceptance. |
 | 1F · Integration | Proposed | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
 
 ### Stage 1D review

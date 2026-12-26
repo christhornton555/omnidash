@@ -134,3 +134,36 @@ section > details { z-index: 3 }
   .rise-key { bottom: 84px }
   section:has(.forecast) .rise-key { top: 112px; bottom: auto }
 }
+
+main:has(.radar) { grid-template-rows: auto minmax(0,1fr) auto }
+.radar { padding: 10px 16px; background: #f8fbfc; border-top: 1px solid #7895a250 }
+.dark .radar { background: #10323b }
+.radar-controls, .radar-info, .radar label { display: flex; gap: 12px; align-items: center }
+.radar-controls, .radar-info { max-width: 940px; margin: auto }
+.radar-controls { font-size: 14px; font-variant-numeric: tabular-nums }
+.radar-controls b { min-width: 130px }
+.radar button { cursor: pointer; background: #126257; color: white; border: 0;
+  border-radius: 7px; padding: 8px 12px; font: 600 14px system-ui }
+.dark .radar button { background: #a5f2d8; color: #10323b }
+.radar button:disabled { opacity: .55; cursor: default }
+.radar input { min-width: 0; accent-color: #008579; cursor: pointer }
+.dark .radar input { accent-color: #6ce1c2 }
+.radar-controls > input { flex: 1 }
+.radar label input { width: 95px }
+.radar-info { font-size: 12px; margin-top: 6px; flex-wrap: wrap; gap: 2px 14px }
+.radar-info strong { font-size: inherit; color: #ab4900 }
+.dark .radar-info strong { color: #ffca70 }
+.radar a { color: inherit }
+.radar button:last-child { margin-left: auto; background: transparent; color: inherit; font-size: 20px; padding: 4px 9px }
+main:has(.radar) .river-body { max-height: max(80px, calc(100dvh - 358px)) }
+@media (max-width: 720px) {
+  .radar { padding: 6px 10px }
+  .radar-controls { flex-wrap: wrap; gap: 3px 7px; font-size: 12px }
+  .radar-controls b { min-width: 0 }
+  .radar-controls > input { order: 5; flex: 1 0 42% }
+  .radar label { order: 6; gap: 2px }
+  .radar label input { width: 64px }
+  .radar-info { font-size: 11px; gap: 2px 8px }
+}
+
+.dark:has(.radar) .maplibregl-canvas { filter: brightness(1.12) }

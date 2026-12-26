@@ -48,7 +48,7 @@ Set-Location "$HOME\Dev\omnidash"
 npm.cmd run dev
 ```
 
-Open http://127.0.0.1:5173/ in a WebGL-capable browser. OpenFreeMap receives map resource requests for the visible area. No device location requested. Check basemap labels without extra badges, switch dark/light modes, reload to check persistence, drag, zoom, reset, visible attribution and the Layers list. Enable River levels independently of Forecast. Radar remains inactive. Stop both processes with Ctrl+C. Repeat only the start steps next time.
+Open http://127.0.0.1:5173/ in a WebGL-capable browser. OpenFreeMap receives map resource requests for the visible area. No device location requested. Check basemap labels without extra badges, switch dark/light modes, reload to check persistence, drag, zoom, reset, visible attribution and the Layers list. Enable River levels independently of Forecast. Rain radar is optional. Stop both processes with Ctrl+C. Repeat only the start steps next time.
 
 If layers fail check http://127.0.0.1:8000/api/v1/health and /api/v1/layers, restart the API and reload. For a blank map check WebGL and connectivity to tiles.openfreemap.org. Check for an earlier process using either port before restarting.
 
@@ -101,3 +101,10 @@ npm.cmd run build
 ```
 
 Cloud checks on 26 December 2026 passed 18 Python tests, two synthetic rendering tests and the production build. Chromium checked independent toggles, labels, reset and light desktop and dark phone layouts with simulated rates. Live API comparisons matched at Hebden Bridge (9.4 cm/h) and Dauber Bridge (0.8 cm/h) for the 30 minutes ending 13:15 UTC. Physical device validation remains pending.
+
+
+## Stage 1E rainfall radar
+
+Stop the launcher with Ctrl+C, run `git pull --ff-only` in the repository and restart with `python start.py`. No new dependencies. Enable Rain radar in Layers. It opens paused on the latest available frame. Play loops the available history. Drag the time slider to pause and inspect a frame. Latest resumes following new frames. Adjust opacity and compare with Rate of river rise and River levels in both themes. The clock is UK local time. Only radar rewinds. Grey masking indicates missing coverage. Check for a stale warning before interpreting a clear view. If unavailable, retry after a minute or close radar to continue.
+
+Cloud checks on 26 December 2026 passed 21 Python tests, two Node rendering tests and the production build with the existing chunk size warning. Chromium loaded wet valley frames and played through multiple timestamps. A simulated tile failure verified Retry, stale labelling, playback, pause, theme change, reset and close at desktop and narrow widths. Windows and physical device review remain open.

@@ -1,3 +1,4 @@
+import { Radar } from "./Radar"
 import { Rivers } from "./Rivers"
 import { useEffect, useRef, useState } from "react"
 import { Forecast, type Point } from "./Forecast"
@@ -27,6 +28,7 @@ function styleUrl(dark: boolean) {
 
 function Atlas() {
   const [dark, setDark] = useState(initialDarkMode)
+  const [radar, setRadar] = useState(false)
   const [rise, setRise] = useState(false)
   const [rivers, setRivers] = useState(false)
   const [point, setPoint] = useState<Point | null>(null)
@@ -55,7 +57,10 @@ function Atlas() {
       map.current = view
       view.addControl(new NavigationControl({ showCompass: false }))
       view.addControl(new ScaleControl(), "bottom-left")
-      view.on("error", () => setIssue("Some map data could not load. Check your connection and reload."))
+      view.on("error", event => {
+        if (!String("sourceId" in event ? event.sourceId : "").startsWith("rain-"))
+          setIssue("Some map data could not load. Check your connection and reload.")
+      })
       view.on("load", () => setReady(true))
       return () => view.remove()
     } catch {
@@ -89,7 +94,13 @@ function Atlas() {
         <summary>Layers</summary>
         {apiError ? <p>Catalogue unavailable. Start the API and reload.</p> :
           layers?.map(layer => <div className="row" key={layer.id}>
-            {layer.id === "rise" && layer.available ?
+            {layer.id === "radar" && layer.available ?
+              <label className="switch">{layer.name}
+                <input type="checkbox" checked={radar} onChange={event => {
+                  setRadar(event.target.checked)
+                  if (menu.current) menu.current.open = false
+                }} />
+              </label> : layer.id === "rise" && layer.available ?
               <label className="switch">{layer.name}
                 <input type="checkbox" checked={rise} onChange={event => {
                   setRise(event.target.checked)
@@ -115,6 +126,7 @@ function Atlas() {
       </details>
       {(issue || !ready) && <aside role="status">{issue || "Loading map…"}</aside>}
     </section>
+    {radar && map.current && <Radar map={map.current} close={() => setRadar(false)} />}
   </main>
 }
 

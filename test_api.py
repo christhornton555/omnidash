@@ -21,7 +21,7 @@ class ApiTests(unittest.TestCase):
             self.assertEqual([item["id"] for item in layers],
                              ["base", "forecast", "levels", "rise", "radar"])
             self.assertEqual([item["id"] for item in layers if item["available"]],
-                             ["base", "forecast", "levels", "rise"])
+                             ["base", "forecast", "levels", "rise", "radar"])
 
 
 class ForecastTests(unittest.TestCase):
