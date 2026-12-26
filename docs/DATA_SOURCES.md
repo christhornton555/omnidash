@@ -44,7 +44,13 @@ Reference figures in rivers.py are a dated snapshot from the nine GOV.UK station
 
 ## Stage 1D trends and history
 
-Use the [EA measure readings endpoint](https://environment.data.gov.uk/flood-monitoring/doc/reference) with _sorted and _limit=2 for markers and _limit=481 for an open card. Both use the same metre stage series. Compare only samples exactly 900 seconds apart. Trends are calculated locally. The chart shows measured heights over the last five days with missing intervals left unconnected. It does not reproduce forecast model output. Latest and history requests have separate in-memory caches and may update at different times. No persistent history. The history endpoint is GET /api/v1/river-levels/{ref}/history with UTC epoch seconds and metres.
+Use the [EA measure readings endpoint](https://environment.data.gov.uk/flood-monitoring/doc/reference) with _sorted and _limit=3 for markers and rise rates and _limit=481 for an open card. Both use the same metre stage series. Compare only samples exactly 900 seconds apart. Trends are calculated locally. The chart shows measured heights over the last five days with missing intervals left unconnected. It does not reproduce forecast model output. Latest and history requests have separate in-memory caches and may update at different times. No persistent history. The history endpoint is GET /api/v1/river-levels/{ref}/history with UTC epoch seconds and metres.
+
+## Stage 1D.1 — derived rise rate
+
+The same per-station request and cache supply both layers. For three consecutive 15-minute stage observations in metres, multiply the 30-minute height difference by 200 to obtain centimetres per hour. Return zero for a non-positive net change or a latest interval that is flat or falling. Set rise_cm_h to null when stale, unavailable or incomplete. The arrow still describes the latest 15 minutes. A rising arrow can therefore coincide with zero 30-minute rise.
+
+Live check at Hebden Bridge on 26 December 2026, 12:45–13:15 UTC. The three heights were 0.223, 0.235 and 0.270 m. The endpoint returned 9.4 cm/h, matching the 0.047 m change over half an hour.
 
 ## Initial candidate catalogue
 

@@ -119,7 +119,19 @@ def parse_reading(ref, payload, now):
     return series(ref, payload, now)[-1]
 
 
-async def download(ref, limit=2):
+def rise_rate(points):
+    """Positive 30-minute rise in cm/h, gated on the latest quarter-hour."""
+    if len(points) < 3:
+        return None
+    (t0, start), (t1, middle), (t2, current) = points[-3:]
+    if t2 - t1 != 900 or t1 - t0 != 900:
+        return None
+    if current <= middle or current <= start:
+        return 0.0
+    return round((current - start) * 200, 6)
+
+
+async def download(ref, limit=3):
     async with httpx.AsyncClient(timeout=40) as client:
         response = await client.get(f"{ROOT}/id/measures/{measure(ref)}/readings?_sorted&_limit={limit}")
         response.raise_for_status()
@@ -148,7 +160,7 @@ async def reading(ref: str):
                 observed, value = points[-1]
                 if previous and observed < previous[0]:
                     raise ValueError("Upstream reading went backwards")
-                cache[ref] = observed, value, now, direction(points)
+                cache[ref] = observed, value, now, direction(points), rise_rate(points)
                 retry_after[ref] = now + 900
             except (httpx.HTTPError, TimeoutError, KeyError, TypeError, ValueError, OverflowError):
                 retry_after[ref] = time() + 60
@@ -156,10 +168,11 @@ async def reading(ref: str):
         result = dict(station=ref, measure=measure(ref), source="Environment Agency",
                       kind="observation", unit="m")
         if ref not in cache:
-            return dict(result, status="unavailable", level=None, observed_at=None, retrieved_at=None)
-        observed, value, fetched, trend = cache[ref]
+            return dict(result, status="unavailable", rise_cm_h=None, level=None, observed_at=None, retrieved_at=None)
+        observed, value, fetched, trend, rate = cache[ref]
         status = "stale" if now - observed >= 3600 or now - fetched >= 900 else "recent"
         return dict(result, status=status, band=band(ref, value) if status == "recent" else None,
+                    rise_cm_h=rate if status == "recent" else None,
                     trend=trend if status == 'recent' else None,
                     level=value, observed_at=iso(observed),
                     retrieved_at=iso(fetched))

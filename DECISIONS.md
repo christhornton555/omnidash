@@ -28,6 +28,10 @@ Establish a usable map and layer framework, add local forecast, animated precipi
 
 Use the Upper Calder Valley from Todmorden to Luddenden Foot and its surroundings for local visual review on a Windows 11 development PC. Target devices deferred. Proposed initial view centred near Hebden Bridge at longitude −2.01, latitude 53.74 with bounds [−2.16, 53.68, −1.87, 53.79]. Allow exploration beyond these bounds. Stage 1B will trial OpenFreeMap Positron for a subdued backdrop. The user subsequently accepted Positron with a dark mode option.
 
+## D006 — Rate of river rise (26 December 2026, agreed for Stage 1D.1)
+
+Use the maximum station contribution at each pixel. Adding overlapping contributions would make dense clusters look more intense solely because of station count. Keep the blue layer independent of point markers and their absolute-height colours. Zoom changes the area shown around each station. The field is a visual cue for recent gauge activity, not a model of flooded land. Revisit the visual scale after wet-weather review. See [PLAN.md](PLAN.md) for deferred approaches.
+
 ## Open decisions
 
 - Data access and licence validation, including radar coverage and weather imagery restrictions, refresh limits, caching/retention, and how to handle sources without a suitable API.

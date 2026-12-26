@@ -1,3 +1,4 @@
+import { paint, radius } from "./rise"
 import { RiverGraph } from "./RiverGraph"
 import { useEffect, useRef, useState } from "react"
 import { Marker, type Map } from "maplibre-gl"
@@ -10,6 +11,7 @@ type Station = {
 }
 type Reading = {
   status: "recent" | "stale" | "unavailable"
+  rise_cm_h?: number | null
   trend?: 'rising' | 'falling' | 'steady' | null
   band?: 'green' | 'amber' | 'red' | null
   level: number | null
@@ -35,7 +37,75 @@ function description(site: Station, reading?: Reading) {
     reading.band === "amber" ? "Above normal" : "At or below normal top"
 }
 
-export function Rivers({map, close}: {map: Map | null, close: () => void}) {
+function projected(map: Map, site: Station) {
+  const [lon, lat] = site.geometry.coordinates
+  return map.project([lon + 360 * Math.round((map.getCenter().lng - lon) / 360), lat])
+}
+
+function RiseLayer({map, sites, results, failed}: {
+  map: Map | null, sites?: Station[], results: Record<string, Reading>, failed: boolean
+}) {
+  const spots = (sites ?? []).flatMap(site => {
+    const reading = results[site.id]
+    return reading?.status === "recent" && reading.rise_cm_h != null ?
+      [{site, rate: reading.rise_cm_h}] : []
+  })
+  const rising = spots.filter(s => s.rate > 0)
+  useEffect(() => {
+    if (!map || !rising.length) return
+    const view = map
+    const canvas = document.createElement("canvas")
+    canvas.className = "rise-field"
+    canvas.setAttribute("aria-hidden", "true")
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+    view.getCanvas().after(canvas)
+    let frame = 0
+    let image: ImageData
+    function draw() {
+      frame = 0
+      const {clientWidth, clientHeight} = view.getCanvas()
+      if (!clientWidth || !clientHeight || !ctx) return
+      // Half resolution keeps full-screen redraws cheap for this diffuse field.
+      const w = Math.ceil(clientWidth / 2), h = Math.ceil(clientHeight / 2)
+      if (!image || w !== canvas.width || h !== canvas.height) {
+        canvas.width = w
+        canvas.height = h
+        image = ctx.createImageData(w, h)
+      }
+      paint(image.data, w, h, radius(view.getZoom()) / 2, rising.map(({site, rate}) => {
+        const {x, y} = projected(view, site)
+        return {x: x / 2, y: y / 2, rate}
+      }))
+      ctx.putImageData(image, 0, 0)
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(draw) }
+    draw()
+    view.on("move", schedule)
+    view.on("resize", schedule)
+    return () => {
+      view.off("move", schedule)
+      view.off("resize", schedule)
+      cancelAnimationFrame(frame)
+      canvas.remove()
+    }
+  }, [map, sites, results])
+  const summary = failed ? "Stations unavailable" : !sites ? "Loading…" :
+    !sites.length ? "No nearby gauges" : sites.some(s => !results[s.id]) ? "Updating…" :
+    !spots.length ? "No recent rates" : rising.length + " rising · " + spots.length + "/" + sites.length + " reporting"
+  return <div className="rise-key">
+    <b>River rise · cm/h</b><div className="rise-ramp" />
+    <div className="ends"><span>0</span><span>10</span><span>40+</span></div>
+    <small role="status">{summary}</small>
+    <a href="https://environment.data.gov.uk/flood-monitoring/doc/reference" target="_blank"
+       rel="noreferrer" title="This uses Environment Agency flood and river level data from the real-time data API (Beta)">EA data · 30 min</a>
+  </div>
+}
+
+export function Rivers({map, close, rise, levels}: {
+  map: Map | null, close: () => void, rise: boolean, levels: boolean
+}) {
+  const [nearby, setNearby] = useState<Station[]>()
   const [open, setOpen] = useState(false)
   const [sites, setSites] = useState<Station[]>()
   const [results, setResults] = useState<Record<string, Reading>>({})
@@ -69,6 +139,14 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
             bounds.contains([lon + 360 * Math.round((center - lon) / 360), lat]))
           setSites(previous => previous?.map(s => s.id).join() === visible.map(s => s.id).join()
             ? previous : visible)
+          const margin = radius(map!.getZoom())
+          const {clientWidth, clientHeight} = map!.getCanvas()
+          const padded = all.filter(site => {
+            const {x, y} = projected(map!, site)
+            return x >= -margin && x <= clientWidth + margin && y >= -margin && y <= clientHeight + margin
+          })
+          setNearby(previous => previous?.map(s => s.id).join() === padded.map(s => s.id).join()
+            ? previous : padded)
           select(id => visible.some(s => s.id === id) ? id : "")
         }
         filter()
@@ -86,8 +164,9 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
     return () => { controller.abort(); clearTimeout(timer) }
   }, [map, retry])
 
+  const requested = rise ? nearby : sites
   useEffect(() => {
-    if (!sites) return
+    if (!requested) return
     const controller = new AbortController()
     const signal = controller.signal
     async function update(site: Station) {
@@ -101,15 +180,15 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
       }
       if (!signal.aborted) setResults(old => ({...old, [site.id]: reading}))
     }
-    function refresh() { sites?.forEach(update) }
-    setResults({})
+    function refresh() { requested?.forEach(update) }
+    setResults(old => Object.fromEntries(Object.entries(old).filter(([id]) => requested.some(s => s.id === id))))
     refresh()
     const timer = setInterval(refresh, 60000)
     return () => { clearInterval(timer); controller.abort() }
-  }, [sites])
+  }, [requested])
 
   useEffect(() => {
-    if (!map || !sites) return
+    if (!levels || !map || !sites) return
     const markers = sites.map(site => {
       const button = document.createElement("button")
       const reading = results[site.id]
@@ -147,9 +226,11 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
       map.off("move", layout)
       markers.forEach(marker => marker.remove())
     }
-  }, [map, sites, selected, results])
+  }, [map, sites, selected, results, levels])
 
-  return <div className="river">
+  const field = rise && <RiseLayer map={map} sites={nearby} results={results} failed={failed} />
+  if (!levels) return field
+  return <>{field}<div className="river">
     <details ref={panel} onToggle={e => setOpen(e.currentTarget.open)}>
       <summary>Calder valley · {failed ? "Offline" : sites ? sites.length + (sites.length === 1 ? " gauge" : " gauges") + " in view" : "Loading…"}</summary>
       <div className="river-body">
@@ -162,6 +243,8 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
             <dl className="heights">
               <dt>{observation?.status === "stale" ? "Stale reading" : "Latest"}</dt>
               <dd className={observation?.band ?? ""}>{arrow(observation)}{value(observation)}</dd>
+              {rise && observation?.rise_cm_h != null && <><dt>Rise · 30 min</dt>
+                <dd>{observation.rise_cm_h.toFixed(1)} cm/h</dd></>}
               <dt>Top of normal</dt><dd>{active.properties.normal_top_m.toFixed(2)} m</dd>
               <dt>{active.properties.property_m == null ?
                 <span title="Omnidash estimate based on station heights, not an official flood threshold">Danger of flooding (estimated)</span>
@@ -184,5 +267,5 @@ export function Rivers({map, close}: {map: Map | null, close: () => void}) {
         <button onClick={close}>Hide river levels</button>
       </div>
     </details>
-  </div>
+  </div></>
 }

@@ -1,11 +1,11 @@
 # Omnidash — handover
 
-**26 December 2026 · Stage 1D ready for local review**
+**26 December 2026 · Stage 1D.1 ready for local review**
 
-The user accepted the Stage 1B map and Stage 1C forecast on Windows 11 at 23782bb before requesting gauges. Stage 1D now covers six River Calder stations and three tributary gauges with numeric map labels and compact four-value details. Following review of 62ade9f, verify the updated thresholds, 15-minute arrows and interactive five-day charts locally. Cloud checks and the comparison with source readings are in [RUNBOOK.md](RUNBOOK.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). The user passed 11 Windows tests and built Stage 1D after restoring incomplete npm dependencies. Gauge review and physical phone testing remain open. The optional single-terminal launcher passed Linux cloud checks for missing packages, startup, the proxied health endpoint, duplicate startup and Ctrl+C cleanup. User confirmed working startup on Windows at ca09588. Monitor for recurrence of the earlier npm issue without assuming a cause. No deployment.
+Started from main 84d2bcd. The user accepted the map and forecast and reviewed the nine gauges. The independent rise layer now uses the same observations as the labels. See [RUNBOOK.md](RUNBOOK.md) and [source notes](docs/DATA_SOURCES.md) for cloud tests. Windows launcher previously confirmed working. Monitor for a recurrence of the earlier npm issue without assuming its cause.
 
 ## Next action
 
-The user operates their own PC manually. Update a clean checkout, run python start.py and follow the [Stage 1D review](PLAN.md). Address any problems before agreeing Stage 1E. Radar is still inactive.
+The user operates their own PC manually. Update a clean checkout, run python start.py and complete the [Stage 1D and 1D.1 review](PLAN.md). Windows verification of the new layer, physical device checks and wet-weather calibration remain open. Agree Stage 1E before implementing radar. The plan includes deferred river ideas. No deployment.
 
 For a new conversation follow [AGENTS.md](AGENTS.md) and its orientation boundary. Use [README.md](README.md) for the project index.

@@ -1,4 +1,4 @@
-# Omnidash — Stage 1D local map, forecast and river levels
+# Omnidash — Stage 1D.1 local map, forecast and river levels
 
 ## Windows 11 setup
 
@@ -70,7 +70,7 @@ Stop both processes. From a clean Stage 1C checkout on main run `git pull --ff-o
 
 Select Layers → River levels. The Calder valley summary opens the station list. Select a number or station for the latest observation, top of normal, property flood threshold and record high in metres above the local datum. Hover over the observed UK time for retrieval time. Recent readings start green. Amber starts above the normal top and red above the published property threshold. When absent, red starts above either 70% of the record high or 150% of the normal top, whichever is lower. The card explicitly labels this custom limit. ↑ rising, ↓ falling and → steady compare the last consecutive 15-minute measurements. A missing or stale pair gives no arrow. Grey with a clock indicates stale data. A dash indicates missing data and an ellipsis means loading. These colours are local comparisons, not official warnings. Pin selection in Forecast remains independent. On narrow screens collapse the river summary to reveal Forecast. Reset view restores the test area.
 
-GET /api/v1/river-levels returns the nine configured station features. Optional west, south, east and north bounds filter the catalogue. The browser filters this small catalogue on map movement and requests only visible sites through GET /api/v1/river-levels/{ref}, for example /api/v1/river-levels/L1206. Refresh checks run every minute while enabled. See [data sources](docs/DATA_SOURCES.md) for upstream intervals. For missing data check the station page and API status. The layer retries automatically. This application is unsuitable for flood decisions.
+GET /api/v1/river-levels returns the nine configured station features. Optional west, south, east and north bounds filter the catalogue. The browser filters this small catalogue on map movement and requests visible sites plus a one-radius margin when rise shading is enabled through GET /api/v1/river-levels/{ref}, for example /api/v1/river-levels/L1206. Refresh checks run every minute while enabled. See [data sources](docs/DATA_SOURCES.md) for upstream intervals. For missing data check the station page and API status. The layer retries automatically. This application is unsuitable for flood decisions.
 
 ### Cloud checks — 26 December 2026
 
@@ -85,3 +85,19 @@ After a clean fast-forward update, restart with python start.py. Thirteen tests 
 ### River history check — 26 December 2026
 
 Sixteen offline tests and the production build passed. Cloud Chromium verified the Hebden Bridge falling arrow, measured chart, keyboard inspection and narrow dark layout. At 12:30 GMT the latest point and card both showed 0.215 m. Windows review remains open.
+
+## Rate of river rise
+
+Stop the launcher with Ctrl+C, update a clean main checkout with `git pull --ff-only`, then run `python start.py`. No dependency change. Open Layers → Rate of river rise. The legend counts reporting gauges in the view and its margin. Enable River levels to see station labels and the 30-minute value in the selected card.
+
+Shading fades to transparent at the edge. The square-root intensity scale reaches approximately 50% opacity at 40 cm/h. A higher value remains visible numerically in the card. The screen radius grows from 56 to 96 pixels as you zoom in, while its ground footprint shrinks. Each station clears on the first reported flat or falling interval. Another nearby station may still contribute blue at that location. A clear map can also mean missing data. Check the legend. These circles do not model water coverage.
+
+Run the offline checks from the repository root with Node 24 and the project virtual environment.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest
+node --test rise.test.mjs
+npm.cmd run build
+```
+
+Cloud checks on 26 December 2026 passed 18 Python tests, two synthetic rendering tests and the production build. Chromium checked independent toggles, labels, reset and light desktop and dark phone layouts with simulated rates. Live API comparisons matched at Hebden Bridge (9.4 cm/h) and Dauber Bridge (0.8 cm/h) for the 30 minutes ending 13:15 UTC. Physical device validation remains pending.

@@ -120,3 +120,17 @@ section > details { z-index: 3 }
 .river-graph input { width: 100%; margin: 0; accent-color: currentColor; color: inherit }
 .river-graph small { margin: 1px 0 }
 .river .river-body:has(.river-graph) { max-height: calc(100dvh - 240px) }
+
+.rise-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.rise-key { position: absolute; left: 12px; bottom: 52px; width: 154px; padding: 9px 12px;
+  border-radius: 9px; background: #fffffff5; box-shadow: 0 2px 12px #132f3926; font-size: 13px }
+.dark .rise-key { background: #17323bf5 }
+.rise-key a, .rise-key small { color: inherit; font-size: 11px; display: block }
+.rise-key .ends { padding: 0; margin: 0; font-size: 11px; border: 0 }
+.rise-key .ends span:nth-child(2) { position: absolute; left: 29% }
+.rise-ramp { margin-top: 6px; height: 7px; border-radius: 5px;
+  background: linear-gradient(to right, transparent, #0094ff20 6%, #0074ff40 25%, #0059ff5a 50%, #0034ff80) }
+@media (max-width: 720px) {
+  .rise-key { bottom: 84px }
+  section:has(.forecast) .rise-key { top: 112px; bottom: auto }
+}

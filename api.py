@@ -17,11 +17,12 @@ def health():
 @app.get("/api/v1/layers")
 def layers():
     return [
-        {"id": key, "name": label, "available": key in {"base", "forecast", "levels"}}
+        {"id": key, "name": label, "available": key in {"base", "forecast", "levels", "rise"}}
         for key, label in [
             ("base", "Street map"),
             ("forecast", "Forecast"),
             ("levels", "River levels"),
+            ("rise", "Rate of river rise"),
             ("radar", "Rain radar"),
         ]
     ]

@@ -19,9 +19,9 @@ class ApiTests(unittest.TestCase):
         with TestClient(app) as client:
             layers = client.get("/api/v1/layers").json()
             self.assertEqual([item["id"] for item in layers],
-                             ["base", "forecast", "levels", "radar"])
+                             ["base", "forecast", "levels", "rise", "radar"])
             self.assertEqual([item["id"] for item in layers if item["available"]],
-                             ["base", "forecast", "levels"])
+                             ["base", "forecast", "levels", "rise"])
 
 
 class ForecastTests(unittest.TestCase):

@@ -113,3 +113,20 @@ class RiverTests(unittest.TestCase):
         self.fetch.side_effect = httpx.ReadTimeout("test")
         self.assertTrue(self.client.get(url + "/history").json()["stale"])
         self.assertIsNone(self.client.get(url).json()["trend"])
+
+    def test_rise_window(self):
+        self.assertEqual(rivers.rise_rate([(0, .1), (900, .15), (1800, .3)]), 40)
+        self.assertEqual(rivers.rise_rate([(0, .1), (900, .3), (1800, .2)]), 0)
+        self.assertEqual(rivers.rise_rate([(0, .1), (900, .2), (1800, .2)]), 0)
+        self.assertEqual(rivers.rise_rate([(0, .3), (900, .1), (1800, .2)]), 0)
+        self.assertIsNone(rivers.rise_rate([(0, 1), (900, 2)]))
+        self.assertIsNone(rivers.rise_rate([(0, 1), (1800, 2), (2700, 3)]))
+
+    def test_rate_api(self):
+        self.fetch.return_value = {"items": [
+            sample(value=.25), sample(value=.22, stamp="2025-12-31T23:45:00Z"),
+            sample(value=.2, stamp="2025-12-31T23:30:00Z")]}
+        url = BASE + "/L1206"
+        self.assertEqual(self.client.get(url).json()["rise_cm_h"], 10)
+        self.clock.return_value += 3600
+        self.assertIsNone(self.client.get(url).json()["rise_cm_h"])

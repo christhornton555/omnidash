@@ -14,6 +14,7 @@ The development repository, project brief, decisions, operating notes and handov
 | 1B · Map | Accepted | Windows desktop review of pan/zoom, valley reset and layer controls. Removed duplicate town markers and added light/dark styles at 17cea83. |
 | 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
 | 1D · River levels | Implemented, local review pending | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
+| 1D.1 · Rate of river rise | Implemented, Windows review pending | Independent blue heatmap with maximum intensity blending. Review on its own and with station labels before radar. |
 | 1E · Radar | Proposed | Animate recent precipitation frames with playback controls, honest timing and coverage, visible attribution and a wet-weather comparison. Reassess resolution before acceptance. |
 | 1F · Integration | Proposed | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
 
@@ -23,6 +24,13 @@ The development repository, project brief, decisions, operating notes and handov
 - Zoom to a subset, then pan outside the corridor and reset. Check that the in-view list tracks the map and that unavailable values never appear as zero.
 - Turn on Forecast too. Gauge selection must leave the forecast pin unchanged. Changing forecast hour must leave observed levels at their own timestamps. Review both themes and check that each layer can be closed independently.
 - Record local feedback before agreeing the next stage.
+
+### Stage 1D.1 review
+
+- Toggle Rate of river rise independently of River levels. Inspect overlap in Todmorden. The strongest local contribution wins and repeated points cannot increase opacity.
+- Compare a station's 30-minute rate with its measured history. Verify that flat or falling latest intervals clear that station's contribution. Missing or stale data must never create a blue patch.
+- Check the legend, both themes, pan, zoom and reset. The ground radius should shrink as zoom increases. Review calibration during rainfall. Use the [offline tests](RUNBOOK.md) for repeatable overlap and falling-water scenarios.
+- At Stage 1E, verify radar remains legible together with this layer and distinguish observation times.
 
 ### Remaining whole-slice acceptance
 
@@ -42,6 +50,17 @@ Incrementally evaluate and add aircraft, ships, satellite cloud imagery and over
 ## Stage 4 — additional displays (deferred)
 
 Potential Cesium/Unreal or browser immersive client; evaluate terrain, coordinate conversion, latency, mobile performance and location/heading accuracy. Prove the existing data contract works unchanged for at least one additional display before extending it. No commitment to a specific headset, engine or public hosting.
+
+## Deferred — river and rainfall ideas
+
+Keep these options here until a separate backlog is useful. None is scheduled or authorised for implementation.
+
+- Compare maximum intensity with softly blended nearest-station (Voronoi) boundaries where a stronger gauge obscures a neighbouring one.
+- Use catchment and watershed boundaries to limit shading across drainage divides.
+- Map river-network connectivity, tributary junctions and upstream/downstream relationships.
+- Explore how changes propagate along connected river reaches using timestamped gauge histories.
+- Evaluate terrain-aware rendering using elevation and valley shape.
+- Compare rainfall with later gauge responses and investigate time delays by catchment. Keep observations distinct from estimates and avoid presenting visual correlations as flood predictions.
 
 ## Ongoing review
 
