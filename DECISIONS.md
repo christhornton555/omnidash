@@ -6,13 +6,13 @@ Human goal: aggregate diverse openly accessible geographic data, explore by loca
 
 ## D002 — Initial architecture and technology direction (2026-12-25, agreed in principle; initial scope)
 
-- Web: TypeScript, React and Vite, with PWA installability; MapLibre GL JS for the initial map. Use a suitable, licensed OpenStreetMap-derived basemap provider, not an assumption of unrestricted public tile-server use.
+- Web: TypeScript, React and Vite, with PWA installability deferred; MapLibre GL JS for the initial map. Use a suitable, licensed OpenStreetMap-derived basemap provider, not an assumption of unrestricted public tile-server use.
 - Backend: Python and FastAPI, with a small adapter per upstream source. Centralise keyed requests, rate limits, caching and transformation; expose an ordinary HTTP API rather than coupling connectors to the map renderer.
 - Storage: SQLite for modest local cache and bounded history where terms permit. Revisit PostgreSQL/PostGIS only when actual spatial indexing, concurrent use or volume requires it. Avoid a broker or distributed data platform initially.
 - Packaging: Docker is the intended portable runtime. Develop and verify the ordinary local entry point before claiming deployment support.
 - Future display: consider Cesium (including Cesium for Unreal) for a separate immersive client. MapLibre is recommended for the initial web interface; no XR renderer selected or implementation authorised.
 
-Rationale: portable clients, familiarity with Python, independently testable feed adapters, low initial operational costs and an explicit boundary between data and presentation. See [MapLibre](https://maplibre.org/projects/gl-js/) and [Cesium](https://cesium.com/platform/cesiumjs/). See the runbook for tested components. Docker, PWA installation and persistent storage remain prospective.
+Rationale: portable clients, familiarity with Python, independently testable feed adapters, low initial operational costs and an explicit boundary between data and presentation. See [MapLibre](https://maplibre.org/projects/gl-js/) and [Cesium](https://cesium.com/platform/cesiumjs/). See the runbook for tested components. Stage 1 was accepted for browser use. Physical device testing, installation and offline support are deferred. Docker and persistent storage remain prospective.
 
 ## D003 — Spatial and temporal contract (2026-12-25, agreed principle; schema proposed)
 

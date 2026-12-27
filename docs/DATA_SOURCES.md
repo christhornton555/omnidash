@@ -89,3 +89,12 @@ Use the source register for mutable provider-specific facts. The plan and archit
 The [Weather Maps API](https://www.rainviewer.com/api/weather-maps-api.html) returned 13 past composites from 12:30 to 14:30 UTC at ten-minute intervals. Live wet imagery was visible in the valley during playback. This checks delivery only. Local accuracy and the usefulness of overzoomed imagery remain open. Frame generation times can differ from actual observation times.
 
 The local endpoint `/api/v1/radar/frames` fetches the past catalogue on demand, caching successes for ten minutes and backing off for one minute on failure. A failed refresh or newest frame over 20 minutes old is marked stale. A newest frame over an hour old is rejected. The browser requests visible tiles and a coverage mask directly from tilecache.rainviewer.com, revealing the viewed area to the provider. Up to 96 tiles are held in memory while enabled. No archive. Keep the linked attribution visible. Recheck [terms](https://www.rainviewer.com/api.html) before any wider use.
+
+
+## Stage 2A · Upper Calder Valley buses
+
+The [DfT consumer guide](https://www.gov.uk/guidance/find-and-use-bus-open-data) identifies SIRI-VM for actual vehicle locations and TransXChange for timetables. The [implementation guide](https://www.gov.uk/government/publications/bus-open-data-implementation-guide/bus-open-data-implementation-guide) specifies 10–30 seconds for operator updates. Measure delivered age and cadence separately.
+
+An anonymous GET to `https://data.bus-data.dft.gov.uk/api/v1/datafeed/?boundingBox=-2.16,53.68,-1.87,53.79` returned HTTP 401. Authentication remains necessary for this test. The [API portal](https://data.bus-data.dft.gov.uk/api/) timed out during the check. Filtering, access limits, reuse conditions, attribution and local coverage are unverified. Do not infer a lack of buses from a rejected request.
+
+Next, check the account's API terms and quota, then sample twice during service hours within permitted limits. Verify returned coordinates against the valley bounds and compare vehicle identities and observation times. Keep the key on the local machine outside Git, frontend code, logs and shared output. Report counts and ages without publishing payloads.

@@ -13,10 +13,10 @@ The development repository, project brief, decisions, operating notes and handov
 | 1A · Feasibility | Complete | Checked basemap, forecast, local gauge access and radar coverage. Rain imagery was subsequently checked at Stage 1E. |
 | 1B · Map | Accepted | Windows desktop review of pan/zoom, valley reset and layer controls. Removed duplicate town markers and added light/dark styles at 17cea83. |
 | 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
-| 1D · River levels | Implemented, local review pending | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
+| 1D · River levels | Accepted with 1F | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
 | 1D.1 · Rate of river rise | Accepted | User confirmed the independent blue heatmap with maximum intensity blending at 602a059. |
 | 1E · Radar | Accepted | User confirmed radar playback works alongside the river rise heatmap at 356f762. |
-| 1F · Integration | In progress | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
+| 1F · Integration | Accepted for browser use | At 79df05f the user confirmed all four layers working together and approved the portrait mobile layout simulated in Chrome DevTools. |
 
 ### Stage 1D review
 
@@ -32,14 +32,18 @@ The development repository, project brief, decisions, operating notes and handov
 - Check the legend, both themes, pan, zoom and reset. The ground radius should shrink as zoom increases. Review calibration during rainfall. Use the [offline tests](RUNBOOK.md) for repeatable overlap and falling-water scenarios.
 - Radar and heatmap accepted together. Keep the radar clock independent of gauge observations.
 
-### Remaining whole-slice acceptance
+### Stage 1 review
 
-- Verify startup and recovery from a fresh checkout. Keep credentials outside Git. Preserve offline fixture tests separately from live checks.
-- Check manual place selection and opt-in location with permission-denied fallback. One-shot centring is implemented. Verify on Windows.
-- Verify on desktop and a representative phone viewport, then on agreed devices where available. Review PWA installation and labelled offline behaviour if included.
-- Check bounded requests, source attribution and permitted caching across every active layer. Confirm visual usefulness before adding moving objects.
+Browser slice accepted. See [RUNBOOK.md](RUNBOOK.md) for clean setup, failure recovery and simulated location tests. Windows geolocation was not separately confirmed. Keep attribution, independent freshness, bounded requests and isolated failure handling in regression checks.
 
 ## Stage 2 — moving objects
+
+### 2A · Bus feed feasibility — in progress
+
+Check the DfT vehicle feed within the existing Upper Calder Valley bounds. Confirm access, terms, request limits, geographical filtering and actual local coverage. Compare successive samples during service hours for stable vehicle identifiers, observation times, coordinates, route labels and optional bearing. Distinguish a successful empty response from denied access, an outage or stale records. See [source notes](docs/DATA_SOURCES.md).
+
+### 2B · First bus layer — proposed
+
 
 Add English live bus vehicle positions as an independently togglable layer, with timestamp, heading if available and status. Verify realistic update cadence, independent caching, handling of vanishing/late objects and bounded requests; compare a sample to source. No false claim of observed position from interpolation. Once buses work, explore rail movements and distinguish inferred location from real GPS.
 
@@ -50,6 +54,11 @@ Incrementally evaluate and add aircraft, ships, satellite cloud imagery and over
 ## Stage 4 — additional displays (deferred)
 
 Potential Cesium/Unreal or browser immersive client; evaluate terrain, coordinate conversion, latency, mobile performance and location/heading accuracy. Prove the existing data contract works unchanged for at least one additional display before extending it. No commitment to a specific headset, engine or public hosting.
+
+## Deferred — device support and installation
+
+- Test physical devices after agreeing targets. Chrome portrait emulation is the current mobile check.
+- Revisit installable web app support and explicitly labelled offline behaviour. Keep browser access as the current delivery method.
 
 ## Deferred — river and rainfall ideas
 
