@@ -41,7 +41,7 @@ function Atlas() {
   const [apiError, setApiError] = useState(false)
 
   useEffect(() => {
-    fetch("/api/v1/layers").then(response => {
+    fetch("/api/v1/layers", {signal: AbortSignal.timeout(15000)}).then(response => {
       if (!response.ok) throw Error()
       return response.json()
     }).then(setLayers).catch(() => setApiError(true))
@@ -68,6 +68,28 @@ function Atlas() {
     }
   }, [])
 
+  const [locating, setLocating] = useState(false)
+  const [message, setMessage] = useState("")
+  const locationRequest = useRef(0)
+
+  function locate() {
+    const id = ++locationRequest.current
+    setMessage("")
+    function failed() {
+      if (locationRequest.current !== id) return
+      setLocating(false)
+      setMessage("Location unavailable. Pan the map or tap it with Forecast enabled.")
+    }
+    if (!navigator.geolocation) return failed()
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      if (locationRequest.current !== id) return
+      setLocating(false)
+      map.current?.jumpTo({center: [coords.longitude, coords.latitude], zoom: 12})
+      if (menu.current) menu.current.open = false
+    }, failed, {timeout: 10000})
+  }
+
   function toggleTheme() {
     const next = !dark
     setDark(next)
@@ -83,7 +105,12 @@ function Atlas() {
       <strong><span aria-hidden="true">◈</span> Omnidash</strong>
       <h1>Upper Calder Valley</h1>
       <button className="theme" onClick={toggleTheme}>{dark ? "Light mode" : "Dark mode"}</button>
-      <button onClick={() => map.current?.fitBounds(valley, { padding: 32 })}>Reset view</button>
+      <button onClick={() => {
+        locationRequest.current++
+        setLocating(false)
+        setMessage("")
+        map.current?.fitBounds(valley, { padding: 32 })
+      }}>Reset view</button>
     </header>
     <section aria-label="Valley map">
       <div ref={container} className="map" />
@@ -123,6 +150,10 @@ function Atlas() {
                 }} />
               </label> : <>{layer.name}<small>{layer.available ? "Base" : "Planned"}</small></>}
           </div>) ?? <p>Loading catalogue…</p>}
+        <div className="location">
+          <button disabled={!ready || locating} onClick={locate}>{locating ? "Locating…" : "Centre on my location"}</button>
+          <small role="status">{message || "Once only. Map and radar providers see the area viewed. Forecast pin stays put."}</small>
+        </div>
       </details>
       {(issue || !ready) && <aside role="status">{issue || "Loading map…"}</aside>}
     </section>

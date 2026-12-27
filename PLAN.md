@@ -1,6 +1,6 @@
 # Omnidash — delivery plan
 
-Milestones reviewed 26 December 2026. See [HANDOVER.md](HANDOVER.md) for the current restart point, [RUNBOOK.md](RUNBOOK.md) for operation and [source notes](docs/DATA_SOURCES.md) for provider checks.
+Milestones reviewed 27 December 2026. See [HANDOVER.md](HANDOVER.md) for the current restart point, [RUNBOOK.md](RUNBOOK.md) for operation and [source notes](docs/DATA_SOURCES.md) for provider checks.
 
 ## Stage 0 — complete
 
@@ -10,13 +10,13 @@ The development repository, project brief, decisions, operating notes and handov
 
 | Stage | Status | Scope and review evidence |
 | --- | --- | --- |
-| 1A · Feasibility | Complete | Checked basemap, forecast, local gauge access and radar coverage. Wet-weather radar review remains open. |
+| 1A · Feasibility | Complete | Checked basemap, forecast, local gauge access and radar coverage. Rain imagery was subsequently checked at Stage 1E. |
 | 1B · Map | Accepted | Windows desktop review of pan/zoom, valley reset and layer controls. Removed duplicate town markers and added light/dark styles at 17cea83. |
 | 1C · Forecast | Accepted | User confirmed the forecast at 23782bb. Pin selection, UK hourly slider, temperature, wind, precipitation, provenance and cache handling. |
 | 1D · River levels | Implemented, local review pending | Six main-river and three tributary gauges, coloured map values, compact station levels, stale and unavailable states. |
 | 1D.1 · Rate of river rise | Accepted | User confirmed the independent blue heatmap with maximum intensity blending at 602a059. |
-| 1E · Radar | Implemented, local review pending | RainViewer playback, scrubbing, opacity, UK frame times, coverage mask and linked credit. Live wet frames checked in cloud. Compare with local rainfall and river rise, check readability and assess resolution before acceptance. |
-| 1F · Integration | Proposed | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
+| 1E · Radar | Accepted | User confirmed radar playback works alongside the river rise heatmap at 356f762. |
+| 1F · Integration | In progress | Review all layers together, device layout, freshness, failure isolation and reproducible setup. Confirm target devices and scope of installability. |
 
 ### Stage 1D review
 
@@ -30,12 +30,12 @@ The development repository, project brief, decisions, operating notes and handov
 - Toggle Rate of river rise independently of River levels. Inspect overlap in Todmorden. The strongest local contribution wins and repeated points cannot increase opacity.
 - Compare a station's 30-minute rate with its measured history. Verify that flat or falling latest intervals clear that station's contribution. Missing or stale data must never create a blue patch.
 - Check the legend, both themes, pan, zoom and reset. The ground radius should shrink as zoom increases. Review calibration during rainfall. Use the [offline tests](RUNBOOK.md) for repeatable overlap and falling-water scenarios.
-- At Stage 1E, verify radar remains legible together with this layer and distinguish observation times.
+- Radar and heatmap accepted together. Keep the radar clock independent of gauge observations.
 
 ### Remaining whole-slice acceptance
 
 - Verify startup and recovery from a fresh checkout. Keep credentials outside Git. Preserve offline fixture tests separately from live checks.
-- Check manual place selection and opt-in location with permission-denied fallback. Device location is still pending.
+- Check manual place selection and opt-in location with permission-denied fallback. One-shot centring is implemented. Verify on Windows.
 - Verify on desktop and a representative phone viewport, then on agreed devices where available. Review PWA installation and labelled offline behaviour if included.
 - Check bounded requests, source attribution and permitted caching across every active layer. Confirm visual usefulness before adding moving objects.
 

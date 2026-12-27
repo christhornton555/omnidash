@@ -74,7 +74,7 @@ export function Radar({map, close}: {map: AtlasMap, close: () => void}) {
     let timer: number
     async function refresh() {
       try {
-        const response = await fetch("/api/v1/radar/frames", {signal: controller.signal})
+        const response = await fetch("/api/v1/radar/frames", {signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35000)])})
         if (!response.ok) throw Error()
         const next: Catalogue = await response.json()
         if (!next.frames?.length) throw Error()

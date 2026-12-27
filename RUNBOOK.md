@@ -1,4 +1,4 @@
-# Omnidash — Stage 1D.1 local map, forecast and river levels
+# Omnidash — Stage 1F local integration
 
 ## Windows 11 setup
 
@@ -48,7 +48,7 @@ Set-Location "$HOME\Dev\omnidash"
 npm.cmd run dev
 ```
 
-Open http://127.0.0.1:5173/ in a WebGL-capable browser. OpenFreeMap receives map resource requests for the visible area. No device location requested. Check basemap labels without extra badges, switch dark/light modes, reload to check persistence, drag, zoom, reset, visible attribution and the Layers list. Enable River levels independently of Forecast. Rain radar is optional. Stop both processes with Ctrl+C. Repeat only the start steps next time.
+Open http://127.0.0.1:5173/ in a WebGL-capable browser. OpenFreeMap receives map resource requests for the visible area. Location is off by default. Check basemap labels without extra badges, switch dark/light modes, reload to check persistence, drag, zoom, reset, visible attribution and the Layers list. Enable River levels independently of Forecast. Rain radar is optional. Stop both processes with Ctrl+C. Repeat only the start steps next time.
 
 If layers fail check http://127.0.0.1:8000/api/v1/health and /api/v1/layers, restart the API and reload. For a blank map check WebGL and connectivity to tiles.openfreemap.org. Check for an earlier process using either port before restarting.
 
@@ -58,7 +58,7 @@ Linux, Python 3.12.16, Node 24.24.0, npm 11.21.3. Two API tests passed. Clean np
 
 ## Forecast review
 
-Use Layers → Forecast, move the pin with a map click and scrub the slider. Toggle themes and close the panel. Panning alone leaves the forecast pinned. The browser sends the selected latitude and longitude rounded to two decimals to the local API and Open-Meteo receives that rounded location. Coordinates may appear in local access logs. No device location is requested.
+Use Layers → Forecast, move the pin with a map click and scrub the slider. Toggle themes and close the panel. Panning alone leaves the forecast pinned. The browser sends the selected latitude and longitude rounded to two decimals to the local API and Open-Meteo receives that rounded location. Coordinates may appear in local access logs. Forecast itself never requests device location.
 
 GET /api/v1/forecast?lat=53.74&lon=-2.01 returns requested and model points in longitude/latitude order, UTC retrieval and validity times and up to 24 upcoming hourly predictions. The UI shows UK time, including GMT/BST. Dashes indicate missing values. See [source checks](docs/DATA_SOURCES.md) for refresh and comparison details. To diagnose failures check the endpoint and outbound HTTPS connectivity. Retry from the panel. The map and other endpoints remain usable during an upstream outage.
 
@@ -108,3 +108,14 @@ Cloud checks on 26 December 2026 passed 18 Python tests, two synthetic rendering
 Stop the launcher with Ctrl+C, run `git pull --ff-only` in the repository and restart with `python start.py`. No new dependencies. Enable Rain radar in Layers. It opens paused on the latest available frame. Play loops the available history. Drag the time slider to pause and inspect a frame. Latest resumes following new frames. Adjust opacity and compare with Rate of river rise and River levels in both themes. The clock is UK local time. Only radar rewinds. Grey masking indicates missing coverage. Check for a stale warning before interpreting a clear view. If unavailable, retry after a minute or close radar to continue.
 
 Cloud checks on 26 December 2026 passed 21 Python tests, two Node rendering tests and the production build with the existing chunk size warning. Chromium loaded wet valley frames and played through multiple timestamps. A simulated tile failure verified Retry, stale labelling, playback, pause, theme change, reset and close at desktop and narrow widths. Windows and physical device review remain open.
+
+
+## Stage 1F · Combined review
+
+After pulling changes run `python start.py --check` and then `python start.py`. No new application packages. Enable Forecast, River levels, Rate of river rise and Rain radar. Select a forecast hour, play radar and open a gauge. Check the gauge observation time and close its panel to restore the rise key. On narrow screens the forecast temporarily hides behind the open gauge panel. Check that the forecast hour survives and that each layer can be disabled independently.
+
+Layers → Centre on my location requests a single browser position only on click. It changes the view and leaves an existing forecast pin in place. Map and active radar providers receive tile requests for the viewed area. Omnidash does not save the device position. Turning Forecast on at the new centre sends the rounded point as described above. Denial leaves manual pan and pin selection available. Reset view returns to the valley.
+
+For an optional repeatable check, use a separate test environment with Python Playwright and its Chromium installed. With the launcher running, run `python check_layers.py` there from the repository root. Set CHROMIUM only to override the executable. The check uses local layer and station lists with simulated map, weather, observation, history and radar responses. It exercises denied and granted synthetic location, outages, retry, stale forecast labelling, layout, gauge inspection and independent controls.
+
+27 December 2026 · Cloud Linux clean source copy from GitHub, fresh virtual environment and npm ci. Launcher preflight, production build, 21 Python and two Node tests passed. Chromium fixtures checked 1280 × 760, 390 × 800 and 800 × 390. A separate live check at 03:29 GMT displayed the forecast, 03:20 radar and eight readings while one gauge was pending. The rise key subsequently gained a partial count. Cloud proxy settings and relaxed browser certificate validation were confined to testing. Existing bundle size, TestClient and upstream map filter warnings remain.

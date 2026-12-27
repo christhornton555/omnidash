@@ -44,7 +44,7 @@ export function Forecast({point, map, select, close}: Props) {
     const controller = new AbortController()
     async function refresh() {
       try {
-        const response = await fetch(`/api/v1/forecast?lat=${lat}&lon=${lon}`, {signal: controller.signal})
+        const response = await fetch(`/api/v1/forecast?lat=${lat}&lon=${lon}`, {signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35000)])})
         if (!response.ok) throw Error()
         const next: Data = await response.json()
         if (!next.hours?.length) throw Error()

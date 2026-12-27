@@ -91,7 +91,8 @@ function RiseLayer({map, sites, results, failed}: {
     }
   }, [map, sites, results])
   const summary = failed ? "Stations unavailable" : !sites ? "Loading…" :
-    !sites.length ? "No nearby gauges" : sites.some(s => !results[s.id]) ? "Updating…" :
+    !sites.length ? "No nearby gauges" : sites.some(s => !results[s.id]) ?
+      spots.length + "/" + sites.length + " reporting · updating…" :
     !spots.length ? "No recent rates" : rising.length + " rising · " + spots.length + "/" + sites.length + " reporting"
   return <div className="rise-key">
     <b>River rise · cm/h</b><div className="rise-ramp" />
@@ -128,7 +129,7 @@ export function Rivers({map, close, rise, levels}: {
     let timer: number
     async function locate() {
       try {
-        const response = await fetch(endpoint, {signal})
+        const response = await fetch(endpoint, {signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])})
         if (!response.ok) throw Error()
         const all: Station[] = (await response.json()).features
         if (signal.aborted) return
@@ -172,7 +173,7 @@ export function Rivers({map, close, rise, levels}: {
     async function update(site: Station) {
       let reading: Reading
       try {
-        const response = await fetch(endpoint + "/" + site.id, {signal})
+        const response = await fetch(endpoint + "/" + site.id, {signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])})
         if (!response.ok) throw Error()
         reading = await response.json()
       } catch {

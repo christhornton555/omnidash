@@ -167,3 +167,19 @@ main:has(.radar) .river-body { max-height: max(80px, calc(100dvh - 358px)) }
 }
 
 .dark:has(.radar) .maplibregl-canvas { filter: brightness(1.12) }
+
+.location { max-width: 200px; padding: 10px 14px; border-top: 1px solid #82999c55 }
+.location button { cursor: pointer; font: inherit; color: inherit; background: transparent;
+  border: 1px solid currentColor; border-radius: 6px; padding: 7px }
+.location small { display: block; margin-top: 6px; line-height: 1.35 }
+section:has(.river details[open]) .rise-key { visibility: hidden }
+section > details[open] { max-height: calc(100% - 58px) }
+.river details[open] .river-body { max-height: max(56px, calc(100dvh - 245px)) }
+main:has(.radar) .river details[open] .river-body { max-height: max(56px, calc(100dvh - 370px)) }
+@media (max-height: 500px) {
+  header { padding: 4px 8px; gap: 6px }
+  header h1 { display: none }
+  .river { top: 8px; left: 122px; max-width: calc(100% - 182px) }
+  main:has(.radar) .river details[open] .river-body { max-height: max(48px, calc(100dvh - 250px)) }
+  section:has(.river details[open]) .forecast { visibility: hidden }
+}

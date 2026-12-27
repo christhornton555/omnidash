@@ -17,7 +17,7 @@ export function RiverGraph({station}: {station: string}) {
     let timer: number
     async function refresh() {
       try {
-        const response = await fetch("/api/v1/river-levels/" + station + "/history", {signal})
+        const response = await fetch("/api/v1/river-levels/" + station + "/history", {signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])})
         if (!response.ok) throw Error()
         const next: History = await response.json()
         if (!next.points?.length) throw Error()
